@@ -537,9 +537,11 @@ import { supabase } from './supabaseClient.js';
    if(!(input instanceof HTMLInputElement)||input.type!=='file'||!input.files?.[0])return;
    const file=input.files[0];
    if(input.accept?.includes('image')){
+     const tiles=[...document.querySelectorAll('#gallery .tile')];
      const tile=input.closest('.tile');
-     const index=tile?[...document.querySelectorAll('#gallery .tile')].indexOf(tile):-1;
-     const image=index>=0?tile.querySelector('img'):null;
+     const index=tile?tiles.indexOf(tile):[...document.querySelectorAll('#photoControls input[type=file]')].indexOf(input);
+     const target=index>=0?tiles[index]:null;
+     const image=target?.querySelector('img')||null;
      const promise=upload(file,'image').then(url=>{if(image)image.src=url;}).catch(err=>{alert('Photo upload failed: '+err.message);});
      track(promise);
    } else if(input.id==='song'){
