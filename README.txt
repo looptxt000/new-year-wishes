@@ -1,14 +1,7 @@
-NEW YEAR WISHES — FINAL WEBSITE FILES
+NEW YEAR WISHES — UPDATED WEBSITE
 
-Upload index.html to the root of your GitHub repository and replace the existing index.html.
-Keep the repository's main branch and GitHub Pages settings unchanged.
+Upload index.html to the root of your GitHub repository and replace the existing file. Keep the main branch and GitHub Pages settings unchanged.
 
-The page includes the original 41 PDF artwork images embedded in the HTML, animated page/card entrances,
-animated envelope and letter, animated question cards, photo spring entrances and tap-to-enlarge lightbox,
-music selection, and voice-note recording controls.
+Added: animated final Thank You page with editable message and cute stickers; Share + QR popup in the customization drawer. The share link carries editable text. Photos, selected music and recorded voice notes remain local to the device and are not uploaded. The QR code is generated using an external QR image service and points to the published GitHub Pages URL.
 
-Notes:
-- Browser audio requires a user tap.
-- Microphone access requires HTTPS and user permission.
-- Voice notes are recorded and saved locally; sending them to the site owner requires a separate backend.
-- Test the interactions on the target Android phone after publishing.
+After uploading, open the live website and test the share link on a second device.
