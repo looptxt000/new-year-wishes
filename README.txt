@@ -1,9 +1,16 @@
-NEW YEAR WISHES — UPDATED SITE FILE
+New Year Wishes — updated scrapbook website
 
-Upload index.html from this ZIP to the ROOT of your GitHub Pages repository and replace the old index.html. Commit to the same branch currently used by GitHub Pages.
+UPLOAD
+Replace the repository-root index.html with the index.html in this ZIP.
 
-IMPORTANT NOTES
-- The generated share link opens a read-only recipient view. Your normal site URL stays in owner/edit mode.
-- The small music icon lets you choose a song on the owner's device. A local file is NOT uploaded or included in a share link. For recipients to hear the song, it must be hosted by the site and configured as an audio source. Browsers may block autoplay until a tap.
-- Save stores a text draft in this browser and then opens Share. The share link encodes text only; photos, local audio, and voice recordings are not uploaded.
-- Voice recording remains inline on its page; no automatic download.
+STICKERS
+The 19 pictures from your stickers PDF are used as small scrapbook stickers. The outside page backgrounds are removed; each sticker's white cutline and artwork remain opaque and visible. Two small angled stickers are scattered in crisscross positions on every slide; slides that already have a main sticker show three in total.
+
+MUSIC
+The small ♫ icon in the top header opens your phone's audio picker. Music starts immediately after you choose a file. Mobile browsers may still block sound until a user gesture; choosing the file is the gesture. The selected file is local to that device and is not included in the share link.
+
+EDITING
+Recipient view is read-only by default and hides the Customize button. To open the editor on your own device, open the site with ?owner=1 at the end of its URL. The share link strips that setting. This is a convenience-level view switch, not secure authentication: anyone who knows the owner URL can enable it.
+
+SHARING
+The last slide has a Save & Share control in owner mode; it opens the existing share link and QR panel. The shared link carries text edits, but does not upload local photos or the selected music file.
