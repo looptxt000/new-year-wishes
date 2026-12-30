@@ -1,14 +1,7 @@
-NEW YEAR WISHES — FINAL WEBSITE FILES
+NEW YEAR WISHES — SCRAPBOOK POP-UP EDITION
 
-Upload index.html to the root of your GitHub repository and replace the existing index.html.
-Keep the repository's main branch and GitHub Pages settings unchanged.
+Upload index.html to the root of your GitHub repository and replace the existing file. Keep main branch and GitHub Pages settings unchanged.
 
-The page includes the original 41 PDF artwork images embedded in the HTML, animated page/card entrances,
-animated envelope and letter, animated question cards, photo spring entrances and tap-to-enlarge lightbox,
-music selection, and voice-note recording controls.
+The letter now opens inside the envelope and scrolls as one full letter. Gallery photos appear one at a time with pop animation and soft synthesized chime sounds. Backgrounds are enlarged to crop away white side strips.
 
-Notes:
-- Browser audio requires a user tap.
-- Microphone access requires HTTPS and user permission.
-- Voice notes are recorded and saved locally; sending them to the site owner requires a separate backend.
-- Test the interactions on the target Android phone after publishing.
+Audio effects require browser audio support. Test on Android after publishing.
