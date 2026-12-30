@@ -1,7 +1,7 @@
-NEW YEAR WISHES — UPLOAD GUIDE
+NEW YEAR WISHES — FULL VIEWPORT UPDATE
 
 Upload index.html to the root of your GitHub Pages repository, replacing the old index.html.
 
-The owner view has Customize at the top. Voice recording controls are inside Customize. Save & Send is on the final page. The generated #wish= share link opens in read-only recipient mode: no Customize or recording controls, only the voice-note playback button.
+Changes: full available mobile viewport; voice-note playback directly below the vinyl disc with disc rotation while playing; photo replacement/zoom/rotate/reset/remove controls only inside Customize; final page has Save & Send without Back/Next navigation.
 
-Background music selected from a phone's gallery is local to that device and is not embedded in the shared link. Browsers may block autoplay until the recipient taps once.
+A normal website cannot hide the browser status/address bars. For an app-like immersive view, open the browser menu and choose Add to Home screen. Shared #wish links open in read-only recipient mode.
