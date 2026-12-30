@@ -28,4 +28,80 @@ let q=0;function qshow(n){q=n;document.querySelectorAll('.q').forEach((e,i)=>e.c
 const music=document.getElementById('music');document.getElementById('song').onchange=e=>{if(e.target.files[0]){music.src=URL.createObjectURL(e.target.files[0]);music.play().catch(()=>{})}};
 let recorder,stream,chunks=[],voice,voiceURL,wasPlaying=false;const status=document.getElementById('status');document.getElementById('rec').onclick=async()=>{try{stream=await navigator.mediaDevices.getUserMedia({audio:true});chunks=[];wasPlaying=!music.paused;if(wasPlaying)music.pause();recorder=new MediaRecorder(stream);recorder.ondataavailable=e=>chunks.push(e.data);recorder.onstop=()=>{voice=new Blob(chunks,{type:recorder.mimeType||'audio/webm'});voiceURL=URL.createObjectURL(voice);document.getElementById('play').disabled=false;document.getElementById('save').disabled=false;stream.getTracks().forEach(t=>t.stop());status.textContent='Voice note recorded. You can play or save it.';if(wasPlaying)music.play().catch(()=>{})};recorder.start();document.getElementById('rec').disabled=true;document.getElementById('stop').disabled=false;status.textContent='Recording… background music paused.'}catch(e){status.textContent='Microphone unavailable. Please allow microphone access.'}};document.getElementById('stop').onclick=()=>{if(recorder&&recorder.state!=='inactive'){recorder.stop();document.getElementById('rec').disabled=false;document.getElementById('stop').disabled=true}};document.getElementById('play').onclick=()=>{if(!voiceURL)return;let a=new Audio(voiceURL);let resume=!music.paused;if(resume)music.pause();a.onended=()=>{if(resume)music.play().catch(()=>{})};a.play()};document.getElementById('save').onclick=()=>{let a=document.createElement('a');a.href=voiceURL;a.download='my-voice-note.webm';a.click()};
 const drawer=document.getElementById('drawer'),shade=document.getElementById('shade');function toggle(v){drawer.classList.toggle('open',v);shade.classList.toggle('open',v)}document.getElementById('custom').onclick=()=>toggle(true);document.getElementById('close').onclick=()=>toggle(false);shade.onclick=()=>toggle(false);let le=document.getElementById('letterEdit'),letter=document.getElementById('letter');const env=document.getElementById('envelope');if(env){const openLetter=()=>{env.classList.add('opened');document.getElementById('envHint').textContent='your letter is here ♡';setTimeout(()=>{letter.style.display='block';letter.scrollIntoView({behavior:'smooth',block:'nearest'});},950)};env.addEventListener('click',openLetter);env.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openLetter()}})}le.value=letter.innerText;le.oninput=()=>letter.innerText=le.value;
-let bgc=document.getElementById('backgrounds');slides.forEach((s,i)=>{let l=document.createElement('label');l.textContent='Page '+(i+1)+' background ';let inp=document.createElement('select');for(let k=1;k<=41;k++){let o=document.createElement('option');o.value=k;o.textContent='PDF page '+k;inp.append(o)}inp.value=bg[Math.min(i,3)];inp.onchange=()=>s.style.backgroundImage=`url(${A[+inp.value-1]})`;l.append(inp);bgc.append(l)});let pc=document.getElementById('photoControls');for(let i=0;i<8;i++){let l=document.createElement('label');l.textContent='Photo '+(i+1)+' ';let f=document.createElement('input');f.type='file';f.accept='image/*';f.onchange=()=>{if(f.files[0])gal.children[i].querySelector('img').src=URL.createObjectURL(f.files[0])};l.append(f);pc.append(l)}let grid=document.getElementById('assetGrid');A.forEach((src,i)=>{let im=document.createElement('img');im.src=src;im.title='Original PDF page '+(i+1);im.onclick=()=>{let target=slides[at].querySelector('.sticker');if(target)target.src=src};grid.append(im)});show(0);</script></body></html>
+let bgc=document.getElementById('backgrounds');slides.forEach((s,i)=>{let l=document.createElement('label');l.textContent='Page '+(i+1)+' background ';let inp=document.createElement('select');for(let k=1;k<=41;k++){let o=document.createElement('option');o.value=k;o.textContent='PDF page '+k;inp.append(o)}inp.value=bg[Math.min(i,3)];inp.onchange=()=>s.style.backgroundImage=`url(${A[+inp.value-1]})`;l.append(inp);bgc.append(l)});let pc=document.getElementById('photoControls');for(let i=0;i<8;i++){let l=document.createElement('label');l.textContent='Photo '+(i+1)+' ';let f=document.createElement('input');f.type='file';f.accept='image/*';f.onchange=()=>{if(f.files[0])gal.children[i].querySelector('img').src=URL.createObjectURL(f.files[0])};l.append(f);pc.append(l)}let grid=document.getElementById('assetGrid');A.forEach((src,i)=>{let im=document.createElement('img');im.src=src;im.title='Original PDF page '+(i+1);im.onclick=()=>{let target=slides[at].querySelector('.sticker');if(target)target.src=src};grid.append(im)});show(0);</script>
+<style id="final-motion-system">
+:root{--pop-ease:cubic-bezier(.16,1.25,.3,1)}
+/* Every page enters as a soft scrapbook card */
+.slide.active{animation:pagePop .78s var(--pop-ease) both!important}
+@keyframes pagePop{0%{opacity:0;transform:translateY(30px) scale(.94) rotate(-1deg);filter:blur(5px)}65%{opacity:1;transform:translateY(-4px) scale(1.012) rotate(.25deg);filter:blur(0)}100%{opacity:1;transform:none;filter:none}}
+.slide.active>*{animation:itemPop .65s var(--pop-ease) both}
+.slide.active>*:nth-child(2){animation-delay:.07s}.slide.active>*:nth-child(3){animation-delay:.13s}.slide.active>*:nth-child(4){animation-delay:.19s}.slide.active>*:nth-child(5){animation-delay:.25s}.slide.active>*:nth-child(6){animation-delay:.31s}
+@keyframes itemPop{from{opacity:0;transform:translateY(18px) scale(.92)}to{opacity:1;transform:none}}
+/* Reusable animated popup treatment */
+.questions,.voice,.paper,.tile,.envelope,.drawer{transition:transform .45s var(--pop-ease),box-shadow .35s ease}
+.questions{animation:cardBreathe 4s ease-in-out infinite;transform-origin:center}
+@keyframes cardBreathe{0%,100%{box-shadow:6px 7px #b79b7d,0 5px 20px #6b49351a}50%{box-shadow:6px 7px #b79b7d,0 10px 28px #6b493533}}
+.q.on{display:block;animation:questionPop .65s var(--pop-ease) both!important}
+@keyframes questionPop{0%{opacity:0;transform:translateY(25px) scale(.72) rotate(-3deg)}70%{opacity:1;transform:translateY(-4px) scale(1.035) rotate(1deg)}100%{opacity:1;transform:none}}
+.q img,.sticker{animation:stickerFloat 3.2s ease-in-out infinite;transform-origin:50% 60%}
+@keyframes stickerFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-9px) rotate(2deg)}}
+.tile{animation:photoPop .7s var(--pop-ease) both;animation-delay:calc(var(--photo-index,0)*70ms);border-radius:3px}
+.tile:hover{transform:translateY(-7px) rotate(0) scale(1.035);box-shadow:0 14px 25px #321b1540;z-index:3}
+.tile img{transition:transform .35s ease,filter .35s ease}
+.tile:hover img{filter:saturate(1.12)}
+@keyframes photoPop{from{opacity:0;transform:translateY(24px) scale(.72) rotate(-7deg)}to{opacity:1;transform:rotate(var(--r)) scale(1)}}
+button{transition:transform .18s var(--pop-ease),box-shadow .18s ease,filter .18s ease}
+button:hover{transform:translateY(-2px) scale(1.035);filter:brightness(1.04)}
+button:active{transform:translateY(2px) scale(.97)}
+.env-flap{transition:transform .9s cubic-bezier(.2,.8,.2,1)!important}
+.envelope.opened{animation:envelopeCelebrate .7s var(--pop-ease)}
+@keyframes envelopeCelebrate{0%{transform:scale(.92)}65%{transform:scale(1.06)}100%{transform:scale(1)}}
+.env-letter{transition:transform 1s cubic-bezier(.16,1.2,.3,1) .25s!important}
+.paper{animation:paperUnfold .85s var(--pop-ease) both}
+@keyframes paperUnfold{from{opacity:0;transform:perspective(700px) rotateX(-75deg) scaleY(.35);transform-origin:top}to{opacity:1;transform:none}}
+.drawer.open{animation:drawerSpring .5s var(--pop-ease) both}
+@keyframes drawerSpring{from{transform:translateX(110%)}to{transform:translateX(0)}}
+#photoLightbox{position:fixed;inset:0;z-index:10000;display:none;align-items:center;justify-content:center;padding:18px;background:#24150dcc;backdrop-filter:blur(9px)}
+#photoLightbox.show{display:flex;animation:veilIn .25s ease both}
+#photoLightbox .light-card{width:min(620px,95vw);max-height:90svh;overflow:auto;text-align:center;background:#fbf3e6;border:2px solid #b88e77;border-radius:20px;padding:16px;box-shadow:0 25px 80px #0008;animation:modalSpring .7s var(--pop-ease) both}
+#photoLightbox img{max-width:100%;max-height:62svh;object-fit:contain;border:8px solid white;box-shadow:0 6px 20px #0002}
+#photoLightbox button{margin:7px}
+@keyframes veilIn{from{opacity:0}to{opacity:1}}
+@keyframes modalSpring{0%{opacity:0;transform:translateY(45px) scale(.7) rotate(-3deg)}70%{opacity:1;transform:translateY(-5px) scale(1.025)}100%{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+</style>
+<div id="photoLightbox" aria-modal="true" role="dialog">
+ <div class="light-card"><p class="kicker">a little memory ♡</p><img id="lightboxImage" alt="Expanded memory photo"><p class="tiny">Tap outside or close to return to your scrapbook.</p><button class="btn primary" id="lightboxClose">close ✕</button></div>
+</div>
+<script id="final-motion-script">
+(()=>{
+ const light=document.getElementById('photoLightbox'),large=document.getElementById('lightboxImage');
+ const close=()=>light.classList.remove('show');
+ document.getElementById('lightboxClose').addEventListener('click',close);
+ light.addEventListener('click',e=>{if(e.target===light)close()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+ document.querySelectorAll('.tile').forEach((tile,i)=>{
+   tile.style.setProperty('--photo-index',i);
+   const im=tile.querySelector('img');
+   if(im) im.addEventListener('click',e=>{e.stopPropagation();large.src=im.src;light.classList.remove('show');void light.offsetWidth;light.classList.add('show')});
+ });
+ // Add a small animated sparkle trail on navigation and on important taps.
+ function sparkle(x,y){
+  for(let i=0;i<5;i++){const el=document.createElement('span');el.textContent=['✧','♡','✦'][i%3];el.style.cssText=`position:fixed;z-index:9999;left:${x+(Math.random()*34-17)}px;top:${y+(Math.random()*24-12)}px;pointer-events:none;color:#b77b83;font-size:${12+Math.random()*13}px;animation:finalSpark 850ms ease-out forwards`;document.body.append(el);setTimeout(()=>el.remove(),900)}
+ }
+ const st=document.createElement('style');st.textContent='@keyframes finalSpark{to{opacity:0;transform:translateY(-38px) scale(1.6) rotate(40deg)}}';document.head.append(st);
+ document.addEventListener('click',e=>{if(e.target.closest('button,.envelope'))sparkle(e.clientX,e.clientY)});
+ // Ensure question card switches retrigger the full spring entrance every time.
+ const qshowOriginal=window.qshow;
+ // Existing question handlers toggle .on; mutation observer retriggers animation after class changes.
+ const observer=new MutationObserver(records=>records.forEach(r=>{
+  if(r.type==='attributes'&&r.attributeName==='class'&&r.target.classList.contains('q')&&r.target.classList.contains('on')){
+   r.target.style.animation='none';void r.target.offsetWidth;r.target.style.animation='';
+  }
+ }));
+ document.querySelectorAll('.q').forEach(q=>observer.observe(q,{attributes:true,attributeFilter:['class']}));
+ // Photos enter with staggered spring motion; touch users can tap to enlarge.
+})();
+</script>
+
+</body></html>
