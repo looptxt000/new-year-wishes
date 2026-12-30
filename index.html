@@ -13,7 +13,9 @@
 .sparkle{position:absolute;pointer-events:none;color:#b78380;font-size:20px;animation:floaty 4s ease-in-out infinite}@keyframes floaty{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-12px) rotate(10deg)}}
 @media(max-width:520px){.stage{min-height:500px;height:75svh;border-width:5px}.slide{padding:16px}.env-letter{font-size:17px}.gallery{height:clamp(235px,40svh,330px)}}
 </style></head><body><div class="wrap"><header class="top"><span class="brand">✧ A LITTLE TIME CAPSULE ✧</span><button class="btn" id="custom">✎ customize</button></header><main class="stage">
-<section class="slide active" style="background-image:var(--b1)"><div class="kicker" contenteditable="true">a tiny surprise for you</div><img class="sticker" data-sticker="5"><h1 contenteditable="true">new year<br>wishes</h1><p class="copy" contenteditable="true">for my favourite people, no matter how many miles away ♡</p><button class="btn primary go">open your little gift ↗</button><div class="foot">made with love & a little nostalgia</div></section>
+<section class="slide active" style="background-image:var(--b1)"><div class="kicker" contenteditable="true">a tiny surprise for you</div><img class="sticker" data-sticker="5"><h1 contenteditable="true">new year<br>wishes</h1><p class="copy" contenteditable="true">for my favourite people, no matter how many miles away ♡</p><button class="btn primary go">open your little gift ↗</button>
+<div class="music-start"><label class="tiny">choose your background song <input id="song" type="file" accept="audio/*"></label><audio id="music" controls loop preload="none"></audio><button class="btn primary" id="musicStart" type="button">♫ play background music</button><p class="tiny">Choose a song and tap play once; it will continue as you turn the pages.</p></div>
+<div class="foot">made with love & a little nostalgia</div></section>
 <section class="slide letter-slide" style="background-image:var(--b2)"><div class="kicker" contenteditable="true">a tiny envelope full of sunshine ♡</div><p class="copy letter-intro" contenteditable="true">A few words, a little hug, and a whole lot of love are waiting inside. ♡</p><div class="envelope-wrap"><div class="envelope" id="envelope" role="button" tabindex="0" aria-label="Open the letter"><div class="env-back"></div><div class="env-letter" id="letter" contenteditable="true" role="article" aria-label="Your letter">Dear favourite human, ♡
 
 Before this year turns its page, I wanted to leave a little reminder right here: you make life sweeter just by being in it. Even on the ordinary days, you bring a kind of sunshine that miles can never hide.
@@ -26,15 +28,15 @@ Here is to new memories, silly conversations, warm hugs waiting to happen, and a
 
 With lots of love, always. ♡</div><div class="env-front"></div><div class="env-flap"></div><div class="env-seal">♥</div><span class="env-stamp">just for you</span></div></div><p class="env-hint" id="envHint">tap the little heart to open your little surprise ✧</p><button class="btn primary go">keep this feeling going →</button></section>
 <section class="slide" style="background-image:var(--b3)"><div class="kicker">the happy little things ♡</div><h2 contenteditable="true">our pocketful of memories</h2><p class="copy" contenteditable="true">A few moments I wish I could keep in a little jar forever.</p><div class="gallery" id="gallery"></div><button class="btn primary go">one more thing →</button></section>
-<section class="slide" style="background-image:var(--b4)"><div class="kicker">psst… can I ask you something? ✧</div><h2 contenteditable="true">I saved one more tiny surprise for you.</h2><div class="questions"><div class="q on"><img data-sticker="9"><h2 contenteditable="true">Do you want to listen to something special for you?</h2><button class="btn primary yes">YES, obviously ♡</button> <button class="btn no">nope</button></div><div class="q"><img data-sticker="13"><h2 contenteditable="true">Are you really sure? It's made just for you!</h2><button class="btn primary yes">okay, yes!</button> <button class="btn no">still no</button></div><div class="q"><img data-sticker="30"><h2 contenteditable="true">Last chance… pretty please?</h2><button class="btn primary yes">LET ME HEAR IT</button> <button class="btn no">nooo</button></div><div id="noMsg" class="hide"><img class="sticker" data-sticker="29"><p contenteditable="true">Do you really don't want to listen something special for you? 😾</p><button class="btn" id="again">ask me again</button></div></div><button class="btn" id="skip">continue anyway →</button></section>
-<section class="slide" style="background-image:var(--b3)"><div class="kicker">a little soundtrack for your heart ♡</div><img class="sticker" data-sticker="34"><h2 contenteditable="true">take a breath, press play</h2><div class="voice"><p contenteditable="true">A song for the distance, and a voice note for the heart.</p><audio id="music" controls loop></audio><label class="tiny">Choose your background song <input id="song" type="file" accept="audio/*"></label><hr style="border:0;border-top:1px solid #d6c2a8"><p contenteditable="true">Leave a little voice note</p><button class="btn primary" id="rec">● record</button> <button class="btn" id="stop" disabled>stop</button> <button class="btn" id="play" disabled>▶ play</button> <button class="btn" id="save" disabled>↓ save</button><p class="tiny" id="status">Microphone permission is requested only when you press record.</p></div><p class="tiny">Tap play to start music; browsers block sound autoplay. Recording pauses music and resumes it when finished.</p><button class="btn primary go">final page →</button></section>
-<section class="slide" style="background-image:var(--b1)"><img class="sticker" data-sticker="6"><div class="kicker" contenteditable="true">a fresh page, a fresh beginning ✨</div><h1 contenteditable="true">may your days<br>feel like magic.</h1><p class="copy" contenteditable="true">Happy New Year, sunshine. May lovely things find you, may your dreams grow wings, and may you never run out of reasons to smile.</p><div style="font-size:25px">♡ ♡ ♡</div><button class="btn" id="restart">read it again ↺</button><div class="foot" contenteditable="true">with all my love</div></section>
+<section class="slide" style="background-image:var(--b4)"><div class="kicker">psst… can I ask you something?</div><h2 contenteditable="true">I saved one more tiny surprise for you.</h2><div class="questions"><div class="q on"><img data-sticker="9"><h2 contenteditable="true">Do you want to listen to something special for you?</h2><button class="btn primary yes">YES, obviously ♡</button> <button class="btn no">nope</button></div><div class="q"><img data-sticker="13"><h2 contenteditable="true">Are you really sure? It's made just for you!</h2><button class="btn primary yes">okay, yes!</button> <button class="btn no">still no</button></div><div class="q"><img data-sticker="30"><h2 contenteditable="true">Last chance… pretty please?</h2><button class="btn primary yes">LET ME HEAR IT</button> <button class="btn no">nooo</button></div><div id="noMsg" class="hide"><img class="sticker" data-sticker="29"><p contenteditable="true">Do you really don't want to listen something special for you? 😾</p><button class="btn" id="again">ask me again</button></div></div><button class="btn" id="skip">continue anyway →</button></section>
+<section class="slide" style="background-image:var(--b3)"><div class="kicker">a little soundtrack for your heart ♡</div><img class="sticker" data-sticker="34"><h2 contenteditable="true">take a breath, press play</h2><div class="voice"><div class="vinyl" id="vinyl" aria-hidden="true"><span class="vinyl-label">♡</span></div><p contenteditable="true">A song for the distance, and a voice note for the heart.</p><hr style="border:0;border-top:1px solid #d6c2a8"><p contenteditable="true">Leave a little voice note</p><button class="btn primary" id="rec">● record</button> <button class="btn" id="stop" disabled>stop</button> <button class="btn" id="play" disabled>▶ play</button> <button class="btn" id="save" disabled>↓ save</button><audio id="voicePlayback" controls class="voice-playback" hidden></audio><p class="tiny" id="status">Microphone permission is requested only when you press record.</p></div><p class="tiny">Your voice note will appear here after recording.</p><button class="btn primary go">final page →</button></section>
+<section class="slide" style="background-image:var(--b1)"><img class="sticker" data-sticker="6"><div class="kicker" contenteditable="true">a fresh page, a fresh beginning</div><h1 contenteditable="true">may your days<br>feel like magic.</h1><p class="copy" contenteditable="true">Happy New Year, sunshine. May lovely things find you, may your dreams grow wings, and may you never run out of reasons to smile.</p><div style="font-size:25px">♡ ♡ ♡</div><button class="btn" id="restart">read it again ↺</button><div class="foot" contenteditable="true">with all my love</div></section>
 <section class="slide thankyou-page" style="background-image:var(--b2)">
  <div class="kicker" contenteditable="true">one last little thing ♡</div>
  <img class="sticker thank-sticker" data-sticker="18" alt="cute scrapbook sticker">
  <h1 contenteditable="true">thank<br>you!</h1>
  <p class="copy thank-note" contenteditable="true">Thank you for being part of my little world. I hope this year gives you a thousand reasons to smile. Keep this tiny wish close. ♡</p>
- <div class="thank-decor" aria-hidden="true"><span>♡</span><span>✿</span><span>✧</span><span>🎀</span><span>♡</span></div>
+ 
  <button class="btn primary" id="thankRestart">read our little story again ↺</button>
  <div class="foot" contenteditable="true">sending you the biggest hug ♡</div>
 </section></main><nav class="nav"><button class="btn" id="prev">← back</button><span class="dots" id="dots">● ○ ○ ○ ○ ○</span><button class="btn" id="next">next →</button></nav></div>
@@ -44,15 +46,15 @@ With lots of love, always. ♡</div><div class="env-front"></div><div class="env
 const bg=[1,2,3,4];slides.forEach((s,i)=>{let n=bg[Math.min(i,3)];s.style.backgroundImage=`url(${BG[n-1]||A[n-1]})`;s.style.backgroundSize='cover';s.style.backgroundPosition='center'});document.querySelectorAll('[data-sticker]').forEach(e=>e.src=A[+e.dataset.sticker-1]);
 let gal=document.getElementById('gallery');for(let i=0;i<8;i++){let d=document.createElement('div');d.className='tile';d.style.setProperty('--r',i%2?'1.5deg':'-1.5deg');let im=document.createElement('img');im.src=A[[5,6,9,11,12,13,14,15][i]-1];let inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.title='Replace photo';inp.onchange=()=>{if(inp.files[0])im.src=URL.createObjectURL(inp.files[0])};let tools=document.createElement('div');tools.className='photo-tools';let zoom=document.createElement('input');zoom.type='range';zoom.min='1';zoom.max='2.5';zoom.step='.05';zoom.value='1';zoom.title='Zoom photo';let rot=document.createElement('button');rot.type='button';rot.textContent='↻';rot.title='Rotate photo';let reset=document.createElement('button');reset.type='button';reset.textContent='Reset';let remove=document.createElement('button');remove.type='button';remove.textContent='Remove';let scale=1,angle=0,x=0,y=0;const paint=()=>{im.style.transform=`translate(${x}px,${y}px) scale(${scale}) rotate(${angle}deg)`};zoom.oninput=()=>{scale=+zoom.value;paint()};rot.onclick=()=>{angle=(angle+90)%360;paint()};reset.onclick=()=>{scale=1;angle=0;x=0;y=0;zoom.value='1';im.style.objectPosition='center';paint()};remove.onclick=()=>{im.src=A[[5,6,9,11,12,13,14,15][i]-1];reset.click()};let drag=false,sx=0,sy=0;d.addEventListener('pointerdown',e=>{if(e.target===inp||e.target.closest('.photo-tools'))return;drag=true;sx=e.clientX-x;sy=e.clientY-y;d.setPointerCapture(e.pointerId)});d.addEventListener('pointermove',e=>{if(!drag)return;x=e.clientX-sx;y=e.clientY-sy;paint()});d.addEventListener('pointerup',()=>drag=false);tools.append(zoom,rot,reset,remove);d.append(im,inp,tools);gal.append(d)}
 let q=0;function qshow(n){q=n;document.querySelectorAll('.q').forEach((e,i)=>e.classList.toggle('on',i===q));document.getElementById('noMsg').classList.add('hide')}document.querySelectorAll('.yes').forEach(b=>b.onclick=()=>q<2?qshow(q+1):show(4));document.querySelectorAll('.no').forEach(b=>b.onclick=()=>{document.querySelectorAll('.q').forEach(e=>e.classList.remove('on'));document.getElementById('noMsg').classList.remove('hide')});document.getElementById('again').onclick=()=>qshow(0);document.getElementById('skip').onclick=()=>show(4);
-const music=document.getElementById('music');document.getElementById('song').onchange=e=>{if(e.target.files[0]){music.src=URL.createObjectURL(e.target.files[0]);music.play().catch(()=>{})}};
-let recorder,stream,chunks=[],voice,voiceURL,wasPlaying=false;const status=document.getElementById('status');document.getElementById('rec').onclick=async()=>{try{stream=await navigator.mediaDevices.getUserMedia({audio:true});chunks=[];wasPlaying=!music.paused;if(wasPlaying)music.pause();recorder=new MediaRecorder(stream);recorder.ondataavailable=e=>chunks.push(e.data);recorder.onstop=()=>{voice=new Blob(chunks,{type:recorder.mimeType||'audio/webm'});voiceURL=URL.createObjectURL(voice);document.getElementById('play').disabled=false;document.getElementById('save').disabled=false;stream.getTracks().forEach(t=>t.stop());status.textContent='Voice note recorded. You can play or save it.';if(wasPlaying)music.play().catch(()=>{})};recorder.start();document.getElementById('rec').disabled=true;document.getElementById('stop').disabled=false;status.textContent='Recording… background music paused.'}catch(e){status.textContent='Microphone unavailable. Please allow microphone access.'}};document.getElementById('stop').onclick=()=>{if(recorder&&recorder.state!=='inactive'){recorder.stop();document.getElementById('rec').disabled=false;document.getElementById('stop').disabled=true}};document.getElementById('play').onclick=()=>{if(!voiceURL)return;let a=new Audio(voiceURL);let resume=!music.paused;if(resume)music.pause();a.onended=()=>{if(resume)music.play().catch(()=>{})};a.play()};document.getElementById('save').onclick=()=>{let a=document.createElement('a');a.href=voiceURL;a.download='my-voice-note.webm';a.click()};
+const music=document.getElementById('music');const musicStart=document.getElementById('musicStart');document.getElementById('song').onchange=e=>{if(e.target.files[0]){music.src=URL.createObjectURL(e.target.files[0]);music.load();music.play().then(()=>{if(musicStart)musicStart.textContent='♫ background music playing'}).catch(()=>{if(musicStart)musicStart.textContent='♫ tap to play background music'})}};if(musicStart)musicStart.onclick=()=>{if(!music.src){document.getElementById('song').click();return}music.play().then(()=>musicStart.textContent='♫ background music playing').catch(()=>status.textContent='Tap play on the music player to start.')};
+let recorder,stream,chunks=[],voice,voiceURL,wasPlaying=false;const status=document.getElementById('status');document.getElementById('rec').onclick=async()=>{try{stream=await navigator.mediaDevices.getUserMedia({audio:true});chunks=[];wasPlaying=!music.paused;if(wasPlaying)music.pause();recorder=new MediaRecorder(stream);recorder.ondataavailable=e=>chunks.push(e.data);recorder.onstop=()=>{voice=new Blob(chunks,{type:recorder.mimeType||'audio/webm'});voiceURL=URL.createObjectURL(voice);const voicePlayback=document.getElementById('voicePlayback');voicePlayback.src=voiceURL;voicePlayback.hidden=false;voicePlayback.load();document.getElementById('play').disabled=false;document.getElementById('save').disabled=false;stream.getTracks().forEach(t=>t.stop());status.textContent='Voice note recorded. Play it here or save it.';if(wasPlaying)music.play().catch(()=>{})};recorder.start();document.getElementById('rec').disabled=true;document.getElementById('stop').disabled=false;status.textContent='Recording… background music paused.'}catch(e){status.textContent='Microphone unavailable. Please allow microphone access.'}};document.getElementById('stop').onclick=()=>{if(recorder&&recorder.state!=='inactive'){recorder.stop();document.getElementById('rec').disabled=false;document.getElementById('stop').disabled=true}};const voicePlayback=document.getElementById('voicePlayback');document.getElementById('play').onclick=()=>{if(!voiceURL)return;let resume=!music.paused;if(resume)music.pause();voicePlayback.onended=()=>{if(resume)music.play().catch(()=>{})};voicePlayback.play().catch(()=>{});};document.getElementById('save').onclick=()=>{let a=document.createElement('a');a.href=voiceURL;a.download='my-voice-note.webm';a.click()};
 const drawer=document.getElementById('drawer'),shade=document.getElementById('shade');function toggle(v){drawer.classList.toggle('open',v);shade.classList.toggle('open',v)}document.getElementById('custom').onclick=()=>toggle(true);document.getElementById('close').onclick=()=>toggle(false);shade.onclick=()=>toggle(false);let le=document.getElementById('letterEdit'),letter=document.getElementById('letter');const env=document.getElementById('envelope');if(env){const openLetter=()=>{if(env.classList.contains('opened'))return;env.classList.add('opened');const hint=document.getElementById('envHint');if(hint)hint.classList.add('hide');setTimeout(()=>{letter.classList.add('letter-revealed');letter.scrollTop=0;letter.scrollIntoView({behavior:'smooth',block:'nearest'});},720)};env.addEventListener('click',openLetter);env.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openLetter()}})}le.value=letter.innerText;le.oninput=()=>letter.innerText=le.value;
 let bgc=document.getElementById('backgrounds');slides.forEach((s,i)=>{let l=document.createElement('label');l.textContent='Page '+(i+1)+' background ';let inp=document.createElement('select');for(let k=1;k<=41;k++){let o=document.createElement('option');o.value=k;o.textContent='PDF page '+k;inp.append(o)}inp.value=bg[Math.min(i,3)];inp.onchange=()=>s.style.backgroundImage=`url(${BG[+inp.value-1]||A[+inp.value-1]})`;l.append(inp);bgc.append(l)});let pc=document.getElementById('photoControls');for(let i=0;i<8;i++){let l=document.createElement('label');l.textContent='Photo '+(i+1)+' ';let f=document.createElement('input');f.type='file';f.accept='image/*';f.onchange=()=>{if(f.files[0])gal.children[i].querySelector('img').src=URL.createObjectURL(f.files[0])};l.append(f);pc.append(l)}let grid=document.getElementById('assetGrid');A.forEach((src,i)=>{let im=document.createElement('img');im.src=src;im.title='Original PDF page '+(i+1);im.onclick=()=>{let target=slides[at].querySelector('.sticker');if(target)target.src=src};grid.append(im)});show(0);</script>
 <style id="final-motion-system">
 :root{--pop-ease:cubic-bezier(.16,1.25,.3,1)}
 /* Every page enters as a soft scrapbook card */
 .slide.active{animation:pagePop .78s var(--pop-ease) both!important}
-@keyframes pagePop{0%{opacity:0;transform:translateY(30px) scale(.94) rotate(-1deg);filter:blur(5px)}65%{opacity:1;transform:translateY(-4px) scale(1.012) rotate(.25deg);filter:blur(0)}100%{opacity:1;transform:none;filter:none}}
+@keyframes pagePop{0%{opacity:0;transform:translateY(30px) scale(.94) rotate(-1deg);filter:none}65%{opacity:1;transform:translateY(-4px) scale(1.012) rotate(.25deg);filter:none}100%{opacity:1;transform:none;filter:none}}
 .slide.active>*{animation:itemPop .65s var(--pop-ease) both}
 .slide.active>*:nth-child(2){animation-delay:.07s}.slide.active>*:nth-child(3){animation-delay:.13s}.slide.active>*:nth-child(4){animation-delay:.19s}.slide.active>*:nth-child(5){animation-delay:.25s}.slide.active>*:nth-child(6){animation-delay:.31s}
 @keyframes itemPop{from{opacity:0;transform:translateY(18px) scale(.92)}to{opacity:1;transform:none}}
@@ -102,7 +104,6 @@ button:active{transform:translateY(2px) scale(.97)}
  document.querySelectorAll('.tile').forEach((tile,i)=>{
    tile.style.setProperty('--photo-index',i);
    const im=tile.querySelector('img');
-   if(im) im.addEventListener('click',e=>{e.stopPropagation();large.src=im.src;light.classList.remove('show');void light.offsetWidth;light.classList.add('show')});
  });
  // Add a small animated sparkle trail on navigation and on important taps.
  function sparkle(x,y){
@@ -298,10 +299,10 @@ button:active{transform:translateY(2px) scale(.97)}
  };
  const count=document.createElement('span');count.className='photo-count';count.id='photoCount';
  const controls=document.createElement('div');controls.className='photo-nav';
- const hint=document.createElement('div');hint.className='photo-tap-hint';hint.textContent='♡ tap the photo to reveal the next memory ♡';
+ const hint=document.createElement('div');hint.className='photo-tap-hint';hint.textContent='';
  const prev=document.createElement('button');prev.type='button';prev.textContent='‹';prev.setAttribute('aria-label','Previous photo');
  const next=document.createElement('button');next.type='button';next.textContent='tap for next →';next.setAttribute('aria-label','Next photo');
- controls.append(prev,count,next);gallery.insertAdjacentElement('afterend',controls);controls.insertAdjacentElement('afterend',hint);
+ controls.append(prev,count,next);gallery.insertAdjacentElement('afterend',controls);controls.insertAdjacentElement('afterend',hint); hint.remove();
  const showPhoto=(n,withSound=true)=>{
    if(locked)return; locked=true;
    const old=tiles[current];old.classList.add('photo-leaving');
@@ -324,4 +325,108 @@ button:active{transform:translateY(2px) scale(.97)}
  tiles.forEach((t,i)=>{t.classList.toggle('active-photo',i===0);t.setAttribute('aria-hidden',i!==0?'true':'false')});count.textContent=`1 / ${tiles.length}`;
 })();
 </script>
+
+<style id="final-user-polish">
+/* Crisp first page: no blur on the page or its background. */
+.slide.active{filter:none!important}
+.slide.active>*{filter:none}
+/* A small, fully visible photo card; never crop the food or open a giant viewer. */
+.gallery{height:clamp(210px,34svh,285px)!important;max-width:420px}
+.gallery .tile{width:min(230px,76%)!important;height:clamp(155px,25svh,205px)!important;border-width:6px!important;box-shadow:0 9px 22px #321b1535!important}
+.gallery .tile img{width:100%!important;height:100%!important;object-fit:contain!important;background:#fffaf2!important;transform:none!important}
+.gallery .tile.active-photo{animation:quickPhotoPop .36s cubic-bezier(.16,1.3,.3,1) both!important}
+@keyframes quickPhotoPop{0%{opacity:0;transform:translate(-50%,-50%) scale(.68) rotate(-5deg)}75%{opacity:1;transform:translate(-50%,-50%) scale(1.04) rotate(1deg)}100%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(var(--r))}}
+.gallery .tile.photo-leaving{animation:photoFlyAway .18s ease-in both!important}
+/* Sticker cutline: a clean white die-cut outline with a soft offset shadow. */
+.slide .sticker,.floating-sticker,.q img,.thank-sticker{filter:drop-shadow(0 0 2px #fff) drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff) drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff) drop-shadow(0 4px 5px #4b2a2030)!important}
+/* Scatter only two little sticker accents per page, not rows or clusters. */
+.slide{isolation:isolate}
+.floating-sticker{position:absolute;z-index:1;width:clamp(48px,12vw,86px);height:clamp(48px,12vw,86px);object-fit:contain;pointer-events:none;opacity:.98;animation:stickerDrift 4.2s ease-in-out infinite;}
+.floating-sticker.one{left:5%;top:13%;transform:rotate(-13deg)}
+.floating-sticker.two{right:5%;bottom:12%;transform:rotate(12deg);animation-delay:-1.7s}
+@keyframes stickerDrift{0%,100%{translate:0 0;rotate:-3deg}50%{translate:0 -7px;rotate:4deg}}
+.slide .kicker{position:relative;z-index:2}
+/* Remove excessive photo labels and keep the text itself exactly as written. */
+#photoLightbox{display:none!important}
+.photo-tap-hint{display:none!important}
+.thank-decor{display:none!important}
+@media(max-width:520px){.gallery{height:clamp(200px,33svh,260px)!important}.gallery .tile{width:min(215px,78%)!important;height:clamp(145px,23svh,185px)!important}.floating-sticker{width:54px;height:54px}}
+</style>
+<script id="scattered-sticker-decorations">
+(()=>{
+ const slides=[...document.querySelectorAll('.slide')];
+ // Original PDF artwork is embedded in the site; reuse it as sticker art.
+ const picks=[[8,17,20,25],[7,22,16,31],[10,27,19,33],[8,20,25,31],[7,16,22,33],[10,17,27,19],[8,16,25,33]];
+ slides.forEach((slide,i)=>{
+   const ids=picks[i%picks.length];
+   ids.forEach((id,j)=>{
+     const img=document.createElement('img');
+     img.className='floating-sticker sticker-'+(j+1);
+     img.src=A[(id-1)%A.length];
+     img.alt='';img.setAttribute('aria-hidden','true');
+     slide.appendChild(img);
+   });
+ });
+})();
+</script>
+
+
+<style id="mobile-audio-sticker-rework">
+/* Mobile-first slide sizing: keep the scrapbook inside the visible phone viewport. */
+.stage{height:min(74svh,760px);min-height:0;max-height:calc(100svh - 155px)}
+.slide{overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
+.gallery{width:100%;max-width:440px;height:clamp(205px,34svh,300px)!important;margin-inline:auto}
+.gallery .tile{left:50%!important;top:50%!important;width:min(240px,76%)!important;height:clamp(155px,25svh,215px)!important}
+.gallery .tile img{object-fit:contain!important;object-position:center!important}
+.music-start{width:min(360px,100%);display:flex;flex-direction:column;align-items:center;gap:7px;padding:10px 12px;background:#fff8eddb;border:1px solid #b99d7d}
+.music-start audio{width:100%;height:34px}
+.music-start .tiny{max-width:100%;overflow-wrap:anywhere}
+.voice{display:flex;flex-direction:column;align-items:center;gap:9px}
+.voice-playback{display:block;width:100%;margin-top:5px}
+.vinyl{width:clamp(92px,22vw,132px);aspect-ratio:1;border-radius:50%;position:relative;display:grid;place-items:center;margin:2px auto 8px;background:repeating-radial-gradient(circle,#171414 0 2px,#292322 3px 5px,#111 6px 7px);border:5px solid #30231e;box-shadow:0 5px 12px #34201745}
+.vinyl:before{content:"";position:absolute;inset:36%;border-radius:50%;background:#b77a78;border:2px solid #f3dfc9}
+.vinyl-label{position:relative;z-index:1;color:#fff3e5;font-size:13px}
+.vinyl.is-playing{animation:vinylSpin 2.2s linear infinite}
+@keyframes vinylSpin{to{transform:rotate(360deg)}}
+/* Sticker art blends into paper: no rectangular white tile, no motion. */
+.slide .sticker,.floating-sticker,.q img,.thank-sticker{mix-blend-mode:multiply}
+.floating-sticker{width:clamp(38px,10vw,68px);height:clamp(38px,10vw,68px);opacity:.94;animation:none!important;object-fit:contain}
+.floating-sticker.sticker-1{left:4%;top:9%;transform:rotate(-13deg)}
+.floating-sticker.sticker-2{right:4%;top:16%;transform:rotate(11deg)}
+.floating-sticker.sticker-3{left:5%;bottom:10%;transform:rotate(8deg)}
+.floating-sticker.sticker-4{right:5%;bottom:8%;transform:rotate(-10deg)}
+.slide .sticker{max-width:clamp(48px,12vw,78px);max-height:clamp(48px,12vw,78px);object-fit:contain}
+@media(max-width:520px){
+ .wrap{padding:8px 9px 12px}
+ .top,.nav{gap:6px}
+ .top{margin-bottom:6px}
+ .stage{height:min(72svh,680px);max-height:calc(100svh - 145px);min-height:0;border-width:3px}
+ .slide{padding:12px 10px;gap:9px}
+ .slide h1{font-size:clamp(34px,10vw,55px);line-height:1.02}
+ .slide h2{font-size:clamp(23px,6vw,34px);line-height:1.12}
+ .slide .copy{max-width:100%;font-size:14px;line-height:1.5}
+ .gallery{height:clamp(190px,31svh,260px)!important}
+ .gallery .tile{width:min(220px,78%)!important;height:clamp(145px,23svh,190px)!important}
+ .voice{padding:12px;width:min(440px,100%)}
+ .voice button{padding:8px 10px}
+ .music-start{padding:8px}
+ .floating-sticker{width:clamp(34px,9vw,54px);height:clamp(34px,9vw,54px)}
+ .slide .sticker{max-width:54px;max-height:54px}
+}
+@media(max-height:700px) and (max-width:520px){
+ .stage{height:65svh;max-height:calc(100svh - 130px)}
+ .slide{gap:6px;padding:8px}
+ .gallery{height:190px!important}
+}
+</style>
+<script id="vinyl-playback-sync">
+(()=>{
+ const music=document.getElementById('music'),vinyl=document.getElementById('vinyl'),voice=document.getElementById('voicePlayback');
+ if(!vinyl)return;
+ const sync=()=>vinyl.classList.toggle('is-playing',!!((music&&!music.paused&&!music.ended)||(voice&&!voice.paused&&!voice.ended)));
+ [music,voice].forEach(a=>{if(a){['play','playing','pause','ended','emptied'].forEach(ev=>a.addEventListener(ev,sync));}});
+ document.addEventListener('visibilitychange',sync);sync();
+})();
+</script>
+
 </body></html>
