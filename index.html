@@ -495,9 +495,8 @@ button:active{transform:translateY(2px) scale(.97)}
  const close=()=>{drawer?.classList.remove('open');shade?.classList.remove('open');document.body.style.overflow='';};
  openBtn?.addEventListener('click',open); closeBtn?.addEventListener('click',close); shade?.addEventListener('click',close);
  document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
- // Keep final-page Save & Send wired even if earlier scripts ran before it was added.
- const save=document.getElementById('saveShare'),modal=document.getElementById('shareModal'),field=document.getElementById('shareURL'),qr=document.getElementById('shareQR');
- if(save&&modal&&field&&!save.dataset.wired){save.dataset.wired='1';save.addEventListener('click',()=>{const link=location.origin+location.pathname+'#wish='+btoa(unescape(encodeURIComponent(JSON.stringify({v:1,text:[...document.querySelectorAll('.slide [contenteditable=true]')].map(x=>x.innerText),voice:window.__wishVoiceData||null}))));field.value=link;if(qr)qr.src='https://api.qrserver.com/v1/create-qr-code/?size=420x420&margin=12&data='+encodeURIComponent(link);modal.classList.add('show');});}
+ // The main share script already wires this button and includes uploaded asset URLs.
+ // Do not add a second handler here: it would overwrite the complete link with text-only data.
 })();
 </script><script id="fullscreen-pwa-setup">(()=>{if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});const enter=()=>{if(!document.fullscreenElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{});};document.addEventListener('pointerdown',enter,{once:true});})();</script>
 <script type="module" id="supabase-wish-assets">
