@@ -230,28 +230,16 @@ button:active{transform:translateY(2px) scale(.97)}
  const isRemote=u=>typeof u==='string'&&(u.startsWith('https://')||u.startsWith('http://'));
  // Default photos are embedded in this page. Only include uploaded URLs in the share link.
  const encodeState=()=>{const photos=[...document.querySelectorAll('#gallery .tile img')].map((img,index)=>({index,url:img.dataset.sharedUrl||img.currentSrc||img.src})).filter(x=>isRemote(x.url));const music=document.getElementById('music');const musicUrl=music?.dataset.sharedUrl||music?.currentSrc||music?.src||'';const galleryImages=[...document.querySelectorAll('#gallery .tile img')];const photoStyles=galleryImages.map(img=>({transform:img.style.transform,objectFit:img.style.objectFit,objectPosition:img.style.objectPosition}));const backgrounds=[...document.querySelectorAll('#backgrounds select')].map(x=>x.value);const stickerImages=[...document.querySelectorAll('.slide img.sticker')];const stickers=stickerImages.map(img=>Array.from(STICKERS).indexOf(img.src));const data={v:3,text:editable().map(el=>el.innerText),voice:window.__wishVoiceData||null,assets:{photos,photoStyles,music:isRemote(musicUrl)?musicUrl:'',backgrounds,stickers}};return btoa(unescape(encodeURIComponent(JSON.stringify(data))))};
- const applyState=d=>{try{if(![1,2,3].includes(d.v)||!Array.isArray(d.text))return;editable().forEach((el,i)=>{if(typeof d.text[i]==='string')el.innerText=d.text[i]});if(typeof d.voice==='string'){window.__wishVoiceData=d.voice;const a=document.getElementById('recipientVoiceAudio');if(a){a.src=d.voice;a.controls=false;a.hidden=true;a.style.display='none';a.load();document.getElementById('recipientVoicePlay').hidden=false;}}if(d.assets){const images=document.querySelectorAll('#gallery .tile img');(d.assets.photos||[]).forEach((entry,i)=>{const index=typeof entry==='string'?i:entry?.index;const url=typeof entry==='string'?entry:entry?.url;const im=images[index];if(im&&typeof url==='string'&&isRemote(url)){im.src=url;im.dataset.sharedUrl=url}});(d.assets.photoStyles||[]).forEach((style,i)=>{const im=images[i];if(im&&style){im.style.transform=style.transform||'';im.style.objectFit=style.objectFit||'';im.style.objectPosition=style.objectPosition||''}});(d.assets.backgrounds||[]).forEach((value,i)=>{const sel=document.querySelectorAll('#backgrounds select')[i];if(sel){sel.value=String(value);sel.dispatchEvent(new Event('change'))}});(d.assets.stickers||[]).forEach((value,i)=>{const im=document.querySelectorAll('.slide img.sticker')[i];if(im&&Number.isInteger(value)&&value>=0&&STICKERS[value])im.src=STICKERS[value]});if(typeof d.assets.music==='string'&&isRemote(d.assets.music)){const m=document.getElementById('music');if(m){m.dataset.sharedUrl=d.assets.music;m.src=d.assets.music;m.loop=true;m.preload='auto';m.load();if(!document.body.classList.contains('owner-mode')){const startMusic=()=>m.play().catch(()=>{});document.addEventListener('pointerdown',startMusic,{once:true});document.addEventListener('keydown',startMusic,{once:true});}}}}}catch(e){console.warn('Could not apply shared wish',e)}};window.__applyWishData=applyState;const decodeState=()=>{if(!location.hash.startsWith('#wish='))return;try{applyState(JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(6))))))}catch(e){console.warn('Could not load shared wish',e)}}; const makeLink=()=>{const base=location.origin+location.pathname;return base+'#wish='+encodeState()};
+ const applyState=d=>{try{if(![1,2,3].includes(d.v)||!Array.isArray(d.text))return;editable().forEach((el,i)=>{if(typeof d.text[i]==='string')el.innerText=d.text[i]});if(typeof d.voice==='string'){window.__wishVoiceData=d.voice;const a=document.getElementById('recipientVoiceAudio');if(a){a.src=d.voice;a.controls=false;a.hidden=true;a.style.display='none';a.load();document.getElementById('recipientVoicePlay').hidden=false;}}if(d.assets){const images=document.querySelectorAll('#gallery .tile img');(d.assets.photos||[]).forEach((entry,i)=>{const index=typeof entry==='string'?i:entry?.index;const url=typeof entry==='string'?entry:entry?.url;const im=images[index];if(im&&typeof url==='string'&&isRemote(url)){im.src=url;im.dataset.sharedUrl=url}});(d.assets.photoStyles||[]).forEach((style,i)=>{const im=images[i];if(im&&style){im.style.transform=style.transform||'';im.style.objectFit=style.objectFit||'';im.style.objectPosition=style.objectPosition||''}});(d.assets.backgrounds||[]).forEach((value,i)=>{const sel=document.querySelectorAll('#backgrounds select')[i];if(sel){sel.value=String(value);sel.dispatchEvent(new Event('change'))}});(d.assets.stickers||[]).forEach((value,i)=>{const im=document.querySelectorAll('.slide img.sticker')[i];if(im&&Number.isInteger(value)&&value>=0&&STICKERS[value])im.src=STICKERS[value]});if(typeof d.assets.music==='string'&&isRemote(d.assets.music)){const m=document.getElementById('music');if(m){m.dataset.sharedUrl=d.assets.music;m.src=d.assets.music;m.loop=true;m.preload='auto';m.load();if(!document.body.classList.contains('owner-mode')){const startMusic=()=>m.play().catch(()=>{});document.addEventListener('pointerdown',startMusic,{once:true});document.addEventListener('keydown',startMusic,{once:true});}}}}}catch(e){console.warn('Could not apply shared wish',e)}};window.__applyWishData=applyState;const decodeState=()=>{if(!location.hash.startsWith('#wish='))return false;try{const raw=location.hash.slice(6);const json=decodeURIComponent(escape(atob(raw)));const data=JSON.parse(json);if(!data||![1,2,3].includes(data.v)||!Array.isArray(data.text))throw new Error('Invalid wish data');applyState(data);document.body.classList.remove('owner-mode');document.querySelectorAll('.slide [contenteditable]').forEach(el=>el.setAttribute('contenteditable','false'));return true}catch(e){console.warn('Could not load shared wish',e);return false}}; const makeLink=()=>{const base=location.origin+location.pathname;return base+'#wish='+encodeState()};
  const open=async()=>{
   if(window.__wishUploads?.length){alert('Please wait for uploads to finish.');return;}
   if(window.__wishUploadErrors?.length){alert('An upload failed. Please upload that file again before sharing.');return;}
   const buttons=[document.getElementById('openShare'),document.getElementById('saveShare')].filter(Boolean);
   buttons.forEach(b=>b.disabled=true);
   try{
-   let link='';
-   if(typeof window.__saveWish==='function'){
-    try{
-     const data=JSON.parse(decodeURIComponent(escape(atob(encodeState()))));
-     const id=await window.__saveWish(data);
-     link=location.origin+location.pathname+'#id='+id;
-    }catch(saveError){
-     console.warn('Supabase save unavailable; using direct share link instead.',saveError);
-     link=makeLink();
-     const qh=document.getElementById('shareHint');
-     if(qh)qh.textContent='Your share link is ready. If the short-link service is unavailable, this direct link still carries your wish.';
-    }
-   }else{
-    link=makeLink();
-   }
+   // Use a self-contained share link so recipients do not depend on a
+   // database row, RPC function, or matching Supabase table schema.
+   const link=makeLink();
    urlField.value=link;
    qr.onerror=()=>{qr.onerror=null;qr.src='https://api.qrserver.com/v1/create-qr-code/?size=420x420&margin=12&data='+encodeURIComponent(link);};
    qr.style.display='block';
@@ -295,6 +283,7 @@ button:active{transform:translateY(2px) scale(.97)}
  const restart=document.getElementById('thankRestart');if(restart)restart.addEventListener('click',()=>document.getElementById('restart').click());
  // Apply shared text only after the original page's contenteditable elements exist.
  decodeState();
+ window.addEventListener('hashchange',decodeState);
 })();
 </script>
 <style id="final-cute-letter-and-readable-pages">
