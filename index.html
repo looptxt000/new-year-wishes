@@ -590,15 +590,21 @@ import { supabase } from './supabaseClient.js';
  },true);
  window.addEventListener('wish-voice-ready',e=>{
    const data=e.detail?.data;
-   const blob=e.detail?.blob;
-   if(typeof data!=='string'||!data.startsWith('data:')||!(blob instanceof Blob))return;
+   const suppliedBlob=e.detail?.blob;
    const status=document.getElementById('voiceStatus');
+   if(typeof data!=='string'||!data.startsWith('data:')){
+     if(status)status.textContent='Recording was captured, but could not be prepared. Please record again.';
+     return;
+   }
    const promise=(async()=>{
      if(status)status.textContent='Recording ready. Uploading your voice note…';
+     // Do not depend on Blob identity across browser contexts; rebuild from the data URL if needed.
+     const blob=suppliedBlob instanceof Blob?suppliedBlob:await (await fetch(data)).blob();
+     if(!blob.size)throw new Error('The recording is empty. Please record again.');
      const mime=blob.type||e.detail?.mime||'audio/webm';
      const ext=mime.includes('mp4')?'m4a':mime.includes('ogg')?'ogg':mime.includes('mpeg')?'mp3':'webm';
      const file=new File([blob],'voice-note.'+ext,{type:mime});
-     if(status)status.textContent='Uploading voice note… this usually takes a moment.';
+     if(status)status.textContent='Uploading voice note… please keep this page open.';
      const url=await upload(file,'voice');
      window.__wishVoiceData=url;
      window.__wishVoiceUploadError=false;refreshUploadErrors();
@@ -610,8 +616,8 @@ import { supabase } from './supabaseClient.js';
      if(status)status.textContent='Voice note uploaded and ready to share. ♡';
    })().catch(err=>{
      window.__wishVoiceUploadError=true;refreshUploadErrors();
-     if(status)status.textContent='Voice note upload failed. Please check your connection and try again.';
-     alert('Voice note could not be uploaded: '+err.message);
+     if(status)status.textContent='Voice note upload failed: '+(err?.message||'Please check your connection and try again.');
+     alert('Voice note could not be uploaded: '+(err?.message||'Please check your connection and try again.'));
    });
    track(promise);
  });
