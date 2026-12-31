@@ -482,7 +482,7 @@ button:active{transform:translateY(2px) scale(.97)}
  let recorder=null,chunks=[];
  const owner=document.body.classList.contains('owner-mode');
  if(!owner){record.closest('.voice-owner-controls')?.classList.add('hide');}
- record.addEventListener('click',async()=>{let stream;try{if(!navigator.mediaDevices?.getUserMedia)throw new Error('Open this website in Chrome and allow microphone access.');if(typeof MediaRecorder==='undefined')throw new Error('This browser does not support voice recording. Open the website in Chrome.');stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});chunks=[];const mimeTypes=['audio/mp4;codecs=mp4a.40.2','audio/mp4','audio/webm;codecs=opus','audio/webm'];const mimeType=mimeTypes.find(type=>MediaRecorder.isTypeSupported(type));recorder=mimeType?new MediaRecorder(stream,{mimeType}):new MediaRecorder(stream);recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};recorder.onerror=e=>{stream.getTracks().forEach(t=>t.stop());record.disabled=false;stop.disabled=true;status.textContent='Recording error. Please tap Record and try once more.';console.error('Recorder error',e)};recorder.onstop=()=>{stream.getTracks().forEach(t=>t.stop());const blob=new Blob(chunks,{type:recorder.mimeType||chunks[0]?.type||'audio/webm'});if(!blob.size){status.textContent='No audio was captured. Check microphone permission and try again.';return;}const reader=new FileReader();reader.onload=()=>{ownerAudio.src=reader.result;ownerAudio.hidden=false;ownerAudio.load();visitorAudio.src=reader.result;visitorPlay.hidden=false;preview.disabled=false;status.textContent='Recording captured. Preparing it for sharing…';window.dispatchEvent(new CustomEvent('wish-voice-ready',{detail:{data:reader.result,mime:blob.type}}))};reader.onerror=()=>{status.textContent='Could not read the recording. Please record again.'};reader.readAsDataURL(blob)};recorder.start(500);record.disabled=true;stop.disabled=false;preview.disabled=true;status.textContent='Recording… tap Stop when you are finished.';}catch(e){if(stream)stream.getTracks().forEach(t=>t.stop());record.disabled=false;stop.disabled=true;status.textContent=e?.name==='NotAllowedError'?'Microphone permission is blocked. Allow microphone access for this site in Chrome settings, then try again.':(e?.message||'Could not start recording. Please try again.');console.error('Could not start voice recording',e)}});
+ record.addEventListener('click',async()=>{let stream;try{if(!navigator.mediaDevices?.getUserMedia)throw new Error('Open this website in Chrome and allow microphone access.');if(typeof MediaRecorder==='undefined')throw new Error('This browser does not support voice recording. Open the website in Chrome.');stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});chunks=[];const mimeTypes=['audio/mp4;codecs=mp4a.40.2','audio/mp4','audio/webm;codecs=opus','audio/webm'];const mimeType=mimeTypes.find(type=>MediaRecorder.isTypeSupported(type));recorder=mimeType?new MediaRecorder(stream,{mimeType}):new MediaRecorder(stream);recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};recorder.onerror=e=>{stream.getTracks().forEach(t=>t.stop());record.disabled=false;stop.disabled=true;status.textContent='Recording error. Please tap Record and try once more.';console.error('Recorder error',e)};recorder.onstop=()=>{stream.getTracks().forEach(t=>t.stop());const blob=new Blob(chunks,{type:recorder.mimeType||chunks[0]?.type||'audio/webm'});if(!blob.size){status.textContent='No audio was captured. Check microphone permission and try again.';return;}const reader=new FileReader();reader.onload=()=>{ownerAudio.src=reader.result;ownerAudio.hidden=false;ownerAudio.load();visitorAudio.src=reader.result;visitorPlay.hidden=false;preview.disabled=false;status.textContent='Recording captured. Preparing it for sharing…';window.dispatchEvent(new CustomEvent('wish-voice-ready',{detail:{data:reader.result,mime:blob.type,blob}}))};reader.onerror=()=>{status.textContent='Could not read the recording. Please record again.'};reader.readAsDataURL(blob)};recorder.start(500);record.disabled=true;stop.disabled=false;preview.disabled=true;status.textContent='Recording… tap Stop when you are finished.';}catch(e){if(stream)stream.getTracks().forEach(t=>t.stop());record.disabled=false;stop.disabled=true;status.textContent=e?.name==='NotAllowedError'?'Microphone permission is blocked. Allow microphone access for this site in Chrome settings, then try again.':(e?.message||'Could not start recording. Please try again.');console.error('Could not start voice recording',e)}});
  stop.addEventListener('click',()=>{if(recorder&&recorder.state!=='inactive'){recorder.stop();record.disabled=false;stop.disabled=true}});
  preview.addEventListener('click',()=>{if(ownerAudio.src){ownerAudio.hidden=false;ownerAudio.play().catch(()=>{});}});
  visitorPlay.addEventListener('click',async()=>{
@@ -588,61 +588,17 @@ import { supabase } from './supabaseClient.js';
      track(promise);
    }
  },true);
- const loadMp3Encoder=()=>new Promise((resolve,reject)=>{
-   if(window.lamejs?.Mp3Encoder){resolve(window.lamejs);return;}
-   const script=document.createElement('script');
-   script.src='https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js';
-   script.onload=()=>window.lamejs?.Mp3Encoder?resolve(window.lamejs):reject(new Error('MP3 encoder could not start.'));
-   script.onerror=()=>reject(new Error('Could not load the MP3 audio converter.'));
-   document.head.appendChild(script);
- });
- const convertVoiceToMp3=async blob=>{
-   const AudioContextClass=window.AudioContext||window.webkitAudioContext;
-   if(!AudioContextClass)throw new Error('This browser cannot convert the recording to MP3.');
-   let context;
-   try{
-     try{context=new AudioContextClass({sampleRate:44100});}catch(_){context=new AudioContextClass();}
-     const decoded=await context.decodeAudioData(await blob.arrayBuffer());
-     const lame=await loadMp3Encoder();
-     const sampleRate=44100;
-     const encoder=new lame.Mp3Encoder(1,sampleRate,128);
-     const source=decoded.getChannelData(0);
-     const sourceRight=decoded.numberOfChannels>1?decoded.getChannelData(1):null;
-     const ratio=decoded.sampleRate/sampleRate;
-     const targetLength=Math.ceil(source.length/ratio);
-     const mono=new Float32Array(targetLength);
-     for(let i=0;i<targetLength;i++){
-       const position=i*ratio,low=Math.floor(position),high=Math.min(source.length-1,low+1),fraction=position-low;
-       const leftSample=source[low]*(1-fraction)+source[high]*fraction;
-       const rightSample=sourceRight?(sourceRight[low]*(1-fraction)+sourceRight[high]*fraction):leftSample;
-       mono[i]=(leftSample+rightSample)*0.5;
-     }
-     const frameSize=1152;
-     const mp3Parts=[];
-     for(let offset=0;offset<mono.length;offset+=frameSize){
-       const count=Math.min(frameSize,mono.length-offset);
-       const pcm=new Int16Array(count);
-       for(let i=0;i<count;i++){
-         const clipped=Math.max(-1,Math.min(1,mono[offset+i]));
-         pcm[i]=clipped<0?clipped*32768:clipped*32767;
-       }
-       const encoded=encoder.encodeBuffer(pcm);
-       if(encoded.length)mp3Parts.push(new Uint8Array(encoded));
-     }
-     const final=encoder.flush();
-     if(final.length)mp3Parts.push(new Uint8Array(final));
-     if(!mp3Parts.length)throw new Error('The recording was empty after conversion. Please record again.');
-     return new Blob(mp3Parts,{type:'audio/mpeg'});
-   }finally{await context.close().catch(()=>{});}
- };
  window.addEventListener('wish-voice-ready',e=>{
    const data=e.detail?.data;
-   if(typeof data!=='string'||!data.startsWith('data:'))return;
+   const blob=e.detail?.blob;
+   if(typeof data!=='string'||!data.startsWith('data:')||!(blob instanceof Blob))return;
+   const status=document.getElementById('voiceStatus');
    const promise=(async()=>{
-     const sourceBlob=await (await fetch(data)).blob();
-     const mp3Blob=await convertVoiceToMp3(sourceBlob);
-     if(!mp3Blob.size)throw new Error('The MP3 recording is empty. Please record again.');
-     const file=new File([mp3Blob],'voice-note.mp3',{type:'audio/mpeg'});
+     if(status)status.textContent='Recording ready. Uploading your voice note…';
+     const mime=blob.type||e.detail?.mime||'audio/webm';
+     const ext=mime.includes('mp4')?'m4a':mime.includes('ogg')?'ogg':mime.includes('mpeg')?'mp3':'webm';
+     const file=new File([blob],'voice-note.'+ext,{type:mime});
+     if(status)status.textContent='Uploading voice note… this usually takes a moment.';
      const url=await upload(file,'voice');
      window.__wishVoiceData=url;
      window.__wishVoiceUploadError=false;refreshUploadErrors();
@@ -650,14 +606,12 @@ import { supabase } from './supabaseClient.js';
      const visitorAudio=document.getElementById('recipientVoiceAudio');
      if(ownerAudio){ownerAudio.src=url;ownerAudio.load();}
      if(visitorAudio){visitorAudio.src=url;visitorAudio.load();}
-     if(hint){hint.style.display='inline';hint.textContent='Voice note uploaded as MP3. You can now share your wish.';}
-     const status=document.getElementById('voiceStatus');
-     if(status)status.textContent='Voice note converted to MP3, uploaded and ready to share.';
+     if(hint){hint.style.display='inline';hint.textContent='Voice note uploaded. Your wish is ready to share.';}
+     if(status)status.textContent='Voice note uploaded and ready to share. ♡';
    })().catch(err=>{
      window.__wishVoiceUploadError=true;refreshUploadErrors();
-     const status=document.getElementById('voiceStatus');
-     if(status)status.textContent='Voice conversion or upload failed. Please record the note again.';
-     alert('Voice note could not be converted or uploaded: '+err.message);
+     if(status)status.textContent='Voice note upload failed. Please check your connection and try again.';
+     alert('Voice note could not be uploaded: '+err.message);
    });
    track(promise);
  });
