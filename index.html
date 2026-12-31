@@ -11,6 +11,8 @@
 .envelope.opened .env-flap{transform:rotateX(180deg);z-index:1}.envelope.opened .env-letter{left:-5%;top:-42px;width:110%;height:min(350px,48svh);overflow-y:auto;transform:translateY(-8px);z-index:8;box-shadow:0 18px 36px #321b1540;border-radius:5px;animation:letterLift .8s cubic-bezier(.16,1.2,.3,1) both}
 .env-hint{font:12px Arial;letter-spacing:1px;margin:0;color:#72513e}
 .tile{touch-action:none}.tile img{transform-origin:center;user-select:none;-webkit-user-drag:none}.photo-tools{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;background:#fff9ed;padding:5px}.photo-tools button{font-size:11px;padding:5px 8px}.photo-tools input{width:90px}
+/* Editing tools belong only to the owner, never to a shared wish. */
+body:not(.owner-mode) .photo-tools,body:not(.owner-mode) .tile>input[type=file],body:not(.owner-mode) #photoControls{display:none!important}
 .sparkle{position:absolute;pointer-events:none;color:#b78380;font-size:20px;animation:floaty 4s ease-in-out infinite}@keyframes floaty{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-12px) rotate(10deg)}}
 @media(max-width:520px){.stage{min-height:500px;height:75svh;border-width:5px}.slide{padding:16px}.env-letter{font-size:17px}.gallery{height:clamp(235px,40svh,330px)}}
 </style>
@@ -227,8 +229,8 @@ button:active{transform:translateY(2px) scale(.97)}
  const editable=()=>[...document.querySelectorAll('.slide [contenteditable]')];
  const isRemote=u=>typeof u==='string'&&(u.startsWith('https://')||u.startsWith('http://'));
  // Default photos are embedded in this page. Only include uploaded URLs in the share link.
- const encodeState=()=>{const photos=[...document.querySelectorAll('#gallery .tile img')].map((img,index)=>({index,url:img.currentSrc||img.src})).filter(x=>isRemote(x.url));const music=document.getElementById('music');const musicUrl=music?.currentSrc||music?.src||'';const galleryImages=[...document.querySelectorAll('#gallery .tile img')];const photoStyles=galleryImages.map(img=>({transform:img.style.transform,objectFit:img.style.objectFit,objectPosition:img.style.objectPosition}));const backgrounds=[...document.querySelectorAll('#backgrounds select')].map(x=>x.value);const stickerImages=[...document.querySelectorAll('.slide img.sticker')];const stickers=stickerImages.map(img=>Array.from(STICKERS).indexOf(img.src));const data={v:3,text:editable().map(el=>el.innerText),voice:window.__wishVoiceData||null,assets:{photos,photoStyles,music:isRemote(musicUrl)?musicUrl:'',backgrounds,stickers}};return btoa(unescape(encodeURIComponent(JSON.stringify(data))))};
- const decodeState=()=>{try{if(!location.hash.startsWith('#wish='))return;const d=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(6)))));if(![1,2,3].includes(d.v)||!Array.isArray(d.text))return;editable().forEach((el,i)=>{if(typeof d.text[i]==='string')el.innerText=d.text[i]});if(typeof d.voice==='string'){window.__wishVoiceData=d.voice;const a=document.getElementById('recipientVoiceAudio');if(a){a.src=d.voice;a.controls=true;a.hidden=false;a.style.display='block';a.style.width='100%';a.load();document.getElementById('recipientVoicePlay').hidden=false;}}if(d.assets){const images=document.querySelectorAll('#gallery .tile img');(d.assets.photos||[]).forEach((entry,i)=>{const index=typeof entry==='string'?i:entry?.index;const url=typeof entry==='string'?entry:entry?.url;const im=images[index];if(im&&typeof url==='string'&&isRemote(url))im.src=url});(d.assets.photoStyles||[]).forEach((style,i)=>{const im=images[i];if(im&&style){im.style.transform=style.transform||'';im.style.objectFit=style.objectFit||'';im.style.objectPosition=style.objectPosition||''}});(d.assets.backgrounds||[]).forEach((value,i)=>{const sel=document.querySelectorAll('#backgrounds select')[i];if(sel){sel.value=String(value);sel.dispatchEvent(new Event('change'))}});(d.assets.stickers||[]).forEach((value,i)=>{const im=document.querySelectorAll('.slide img.sticker')[i];if(im&&Number.isInteger(value)&&value>=0&&STICKERS[value])im.src=STICKERS[value]});if(typeof d.assets.music==='string'&&isRemote(d.assets.music)){const m=document.getElementById('music');if(m){m.src=d.assets.music;m.load()}}}}catch(e){console.warn('Could not load shared wish',e)}};
+ const encodeState=()=>{const photos=[...document.querySelectorAll('#gallery .tile img')].map((img,index)=>({index,url:img.dataset.sharedUrl||img.currentSrc||img.src})).filter(x=>isRemote(x.url));const music=document.getElementById('music');const musicUrl=music?.dataset.sharedUrl||music?.currentSrc||music?.src||'';const galleryImages=[...document.querySelectorAll('#gallery .tile img')];const photoStyles=galleryImages.map(img=>({transform:img.style.transform,objectFit:img.style.objectFit,objectPosition:img.style.objectPosition}));const backgrounds=[...document.querySelectorAll('#backgrounds select')].map(x=>x.value);const stickerImages=[...document.querySelectorAll('.slide img.sticker')];const stickers=stickerImages.map(img=>Array.from(STICKERS).indexOf(img.src));const data={v:3,text:editable().map(el=>el.innerText),voice:window.__wishVoiceData||null,assets:{photos,photoStyles,music:isRemote(musicUrl)?musicUrl:'',backgrounds,stickers}};return btoa(unescape(encodeURIComponent(JSON.stringify(data))))};
+ const decodeState=()=>{try{if(!location.hash.startsWith('#wish='))return;const d=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(6)))));if(![1,2,3].includes(d.v)||!Array.isArray(d.text))return;editable().forEach((el,i)=>{if(typeof d.text[i]==='string')el.innerText=d.text[i]});if(typeof d.voice==='string'){window.__wishVoiceData=d.voice;const a=document.getElementById('recipientVoiceAudio');if(a){a.src=d.voice;a.controls=false;a.hidden=true;a.style.display='none';a.load();document.getElementById('recipientVoicePlay').hidden=false;}}if(d.assets){const images=document.querySelectorAll('#gallery .tile img');(d.assets.photos||[]).forEach((entry,i)=>{const index=typeof entry==='string'?i:entry?.index;const url=typeof entry==='string'?entry:entry?.url;const im=images[index];if(im&&typeof url==='string'&&isRemote(url)){im.src=url;im.dataset.sharedUrl=url}});(d.assets.photoStyles||[]).forEach((style,i)=>{const im=images[i];if(im&&style){im.style.transform=style.transform||'';im.style.objectFit=style.objectFit||'';im.style.objectPosition=style.objectPosition||''}});(d.assets.backgrounds||[]).forEach((value,i)=>{const sel=document.querySelectorAll('#backgrounds select')[i];if(sel){sel.value=String(value);sel.dispatchEvent(new Event('change'))}});(d.assets.stickers||[]).forEach((value,i)=>{const im=document.querySelectorAll('.slide img.sticker')[i];if(im&&Number.isInteger(value)&&value>=0&&STICKERS[value])im.src=STICKERS[value]});if(typeof d.assets.music==='string'&&isRemote(d.assets.music)){const m=document.getElementById('music');if(m){m.dataset.sharedUrl=d.assets.music;m.src=d.assets.music;m.loop=true;m.preload='auto';m.load();if(!document.body.classList.contains('owner-mode')){const startMusic=()=>m.play().catch(()=>{});document.addEventListener('pointerdown',startMusic,{once:true});document.addEventListener('keydown',startMusic,{once:true});}}}}}catch(e){console.warn('Could not load shared wish',e)}};
  const makeLink=()=>{const base=location.origin+location.pathname;return base+'#wish='+encodeState()};
  const open=()=>{if(window.__wishUploads?.length){alert('Please wait for uploads to finish.');return;}if(window.__wishUploadErrors?.length){alert('An upload failed. Please upload that file again before sharing.');return;}const link=makeLink();if(link.length>18000){alert('This wish is still too large to share reliably. Please shorten or remove the voice note and try again.');return;}urlField.value=link;qr.onerror=()=>{qr.onerror=null;qr.src='https://api.qrserver.com/v1/create-qr-code/?size=420x420&margin=12&data='+encodeURIComponent(link);};if(link.length>2500){qr.removeAttribute('src');qr.style.display='none';const qh=document.getElementById('shareHint');if(qh)qh.textContent='This customised link is too long for a reliable QR code. Use “share link” or “copy link” below.';}else{qr.style.display='block';const qh=document.getElementById('shareHint');if(qh)qh.textContent='Your share link carries your message and settings; photos, music and voice notes are uploaded for your recipient.';qr.src='https://quickchart.io/qr?size=420&margin=2&text='+encodeURIComponent(link);}modal.classList.add('show')};
  document.getElementById('openShare').addEventListener('click',open);
@@ -487,28 +489,25 @@ button:active{transform:translateY(2px) scale(.97)}
  visitorPlay.addEventListener('click',async()=>{
    if(!visitorAudio.getAttribute('src')){visitorPlay.textContent='Voice note unavailable';return;}
    if(!visitorAudio.paused){visitorAudio.pause();visitorPlay.textContent='▶ play voice note';return;}
-   visitorAudio.hidden=false;
-   visitorAudio.controls=true;
-   visitorAudio.load();
+   visitorAudio.hidden=true;
+   visitorAudio.controls=false;
    visitorPlay.textContent='Loading voice note…';
    try{
      await visitorAudio.play();
      visitorPlay.textContent='Ⅱ pause voice note';
    }catch(err){
-     visitorPlay.textContent='▶ tap audio controls to play';
-     visitorAudio.controls=true;
-     visitorAudio.style.display='block';
+     visitorPlay.textContent='▶ try playing again';
      const status=document.getElementById('recipientVoiceStatus');
-     if(status)status.textContent='If playback does not start, use the audio player below.';
+     if(status)status.textContent='Tap the play button once more to retry the voice note.';
      console.warn('Voice note playback failed:',err);
    }
  });
+ visitorAudio.addEventListener('play',()=>visitorPlay.textContent='Ⅱ pause voice note');
+ visitorAudio.addEventListener('pause',()=>{if(!visitorAudio.ended)visitorPlay.textContent='▶ play voice note'});
  visitorAudio.addEventListener('ended',()=>visitorPlay.textContent='▶ play voice note');
  visitorAudio.addEventListener('error',()=>{
-   visitorAudio.hidden=false;
-   visitorAudio.controls=true;
-   visitorAudio.style.display='block';
-   visitorAudio.style.width='100%';
+   visitorAudio.hidden=true;
+   visitorAudio.controls=false;
    visitorPlay.textContent='Voice note could not load';
    const status=document.getElementById('recipientVoiceStatus');
    if(status)status.textContent='Audio could not load (media error '+(visitorAudio.error?.code||'unknown')+'). Check the uploaded file access or audio format.';
@@ -572,11 +571,11 @@ import { supabase } from './supabaseClient.js';
      const index=tile?tiles.indexOf(tile):[...document.querySelectorAll('#photoControls input[type=file]')].indexOf(input);
      const target=index>=0?tiles[index]:null;
      const image=target?.querySelector('img')||null;
-     const promise=upload(file,'image').then(url=>{if(image)image.src=url;}).catch(err=>{window.__wishUploadErrors.push(err.message);alert('Photo upload failed: '+err.message);});
+     const promise=upload(file,'image').then(url=>{if(image){image.src=url;image.dataset.sharedUrl=url;}}).catch(err=>{window.__wishUploadErrors.push(err.message);alert('Photo upload failed: '+err.message);});
      track(promise);
    } else if(input.id==='song'){
      const promise=upload(file,'music').then(url=>{
-       music.src=url;music.load();
+       music.dataset.sharedUrl=url;music.src=url;music.loop=true;music.load();
        music.play().catch(()=>{});
        if(hint){hint.style.display='inline';hint.textContent='Music uploaded successfully.';}
      }).catch(err=>{window.__wishUploadErrors.push(err.message);alert('Music upload failed: '+err.message);});
