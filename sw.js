@@ -1,4 +1,4 @@
-const CACHE_NAME='new-year-wishes-v3';
+const CACHE_NAME='new-year-wishes-v4';
 const CORE=['./','./index.html','./supabaseClient.js','./icon.svg','./manifest.webmanifest'];
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(CORE)).then(()=>self.skipWaiting()));
