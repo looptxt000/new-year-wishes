@@ -481,7 +481,7 @@ button:active{transform:translateY(2px) scale(.97)}
  let recorder=null,chunks=[];
  const owner=document.body.classList.contains('owner-mode');
  if(!owner){record.closest('.voice-owner-controls')?.classList.add('hide');return;}
- record.addEventListener('click',async()=>{try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});chunks=[];recorder=new MediaRecorder(stream);recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};recorder.onstop=()=>{stream.getTracks().forEach(t=>t.stop());const blob=new Blob(chunks,{type:recorder.mimeType||'audio/webm'});const reader=new FileReader();reader.onload=()=>{window.__wishVoiceData=reader.result;ownerAudio.src=reader.result;ownerAudio.hidden=false;visitorAudio.src=reader.result;visitorPlay.hidden=false;preview.disabled=false;status.textContent='Voice note ready. Uploading it for sharing…';window.dispatchEvent(new CustomEvent('wish-voice-ready',{detail:{data:reader.result}}))};reader.readAsDataURL(blob)};recorder.start();record.disabled=true;stop.disabled=false;status.textContent='Recording…';}catch(e){status.textContent='Microphone access was not available. Please allow microphone access and try again.'}});
+ record.addEventListener('click',async()=>{try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});chunks=[];const mimeTypes=['audio/mp4','audio/webm;codecs=opus','audio/webm'];const mimeType=mimeTypes.find(type=>MediaRecorder.isTypeSupported?.(type));recorder=mimeType?new MediaRecorder(stream,{mimeType}):new MediaRecorder(stream);recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};recorder.onstop=()=>{stream.getTracks().forEach(t=>t.stop());const blob=new Blob(chunks,{type:recorder.mimeType||chunks[0]?.type||'audio/webm'});const reader=new FileReader();reader.onload=()=>{window.__wishVoiceData=reader.result;ownerAudio.src=reader.result;ownerAudio.hidden=false;visitorAudio.src=reader.result;visitorPlay.hidden=false;preview.disabled=false;status.textContent='Voice note ready. Uploading it for sharing…';window.dispatchEvent(new CustomEvent('wish-voice-ready',{detail:{data:reader.result}}))};reader.readAsDataURL(blob)};recorder.start();record.disabled=true;stop.disabled=false;status.textContent='Recording…';}catch(e){status.textContent='Microphone access was not available. Please allow microphone access and try again.'}});
  stop.addEventListener('click',()=>{if(recorder&&recorder.state!=='inactive'){recorder.stop();record.disabled=false;stop.disabled=true}});
  preview.addEventListener('click',()=>{if(ownerAudio.src){ownerAudio.hidden=false;ownerAudio.play().catch(()=>{});}});
  visitorPlay.addEventListener('click',async()=>{
@@ -586,7 +586,7 @@ import { supabase } from './supabaseClient.js';
    window.__wishUploadErrors=[];
    const promise=(async()=>{
      const blob=await (await fetch(data)).blob();
-     const file=new File([blob],'voice-note.webm',{type:blob.type||'audio/webm'});
+     const voiceType=(blob.type||'audio/webm').split(';')[0].toLowerCase();const voiceExt=voiceType==='audio/mp4'?'m4a':voiceType==='audio/ogg'?'ogg':'webm';const file=new File([blob],'voice-note.'+voiceExt,{type:voiceType});
      const url=await upload(file,'voice');
      window.__wishVoiceData=url;
      const ownerAudio=document.getElementById('ownerVoiceAudio');
