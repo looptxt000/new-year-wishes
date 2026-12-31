@@ -237,9 +237,12 @@ button:active{transform:translateY(2px) scale(.97)}
   const buttons=[document.getElementById('openShare'),document.getElementById('saveShare')].filter(Boolean);
   buttons.forEach(b=>b.disabled=true);
   try{
-   // Use a self-contained share link so recipients do not depend on a
-   // database row, RPC function, or matching Supabase table schema.
-   const link=makeLink();
+   // Save the complete wish to Supabase and share its permanent ID.
+   if(typeof window.__saveWish!=='function')throw new Error('Permanent saving is not ready yet. Please refresh the page and try again.');
+   const encoded=encodeState();
+   const payload=JSON.parse(decodeURIComponent(escape(atob(encoded))));
+   const savedId=await window.__saveWish(payload);
+   const link=location.origin+location.pathname+'#id='+savedId;
    urlField.value=link;
    qr.onerror=()=>{qr.onerror=null;qr.src='https://api.qrserver.com/v1/create-qr-code/?size=420x420&margin=12&data='+encodeURIComponent(link);};
    qr.style.display='block';
@@ -577,6 +580,19 @@ import { supabase } from './supabaseClient.js';
  const owner=!location.hash.startsWith('#wish=')&&!idMatch;
  window.__saveWish=async data=>{const id=crypto.randomUUID();const {error}=await supabase.from('wish_links').insert({id,data});if(error)throw error;return id;};
  if(idMatch){document.body.classList.remove('owner-mode');try{const {data,error}=await supabase.rpc('get_wish',{p_id:idMatch[1]});if(error)throw error;if(!data)throw new Error('Wish not found');window.__applyWishData?.(data);}catch(err){console.error('Could not load saved wish',err);const hint=document.getElementById('shareHint');if(hint)hint.textContent='This wish could not be loaded. Please ask the sender for a fresh link.';}return;}
+ // Upgrade an older self-contained share URL to a database-backed permanent link.
+ const wishMatch=location.hash.match(/^#wish=(.+)$/);
+ if(wishMatch){
+   document.body.classList.remove('owner-mode');
+   try{
+     const payload=JSON.parse(decodeURIComponent(escape(atob(wishMatch[1]))));
+     if(!payload||![1,2,3].includes(payload.v)||!Array.isArray(payload.text))throw new Error('Invalid wish data');
+     const savedId=await window.__saveWish(payload);
+     history.replaceState(null,'',location.pathname+'#id='+savedId);
+     window.__applyWishData?.(payload);
+   }catch(err){console.error('Could not permanently save this shared wish',err);}
+   return;
+ }
  if(!owner)return;
  const music=document.getElementById('music');
  const song=document.getElementById('song');
