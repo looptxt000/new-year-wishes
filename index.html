@@ -484,8 +484,32 @@ button:active{transform:translateY(2px) scale(.97)}
  record.addEventListener('click',async()=>{try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});chunks=[];recorder=new MediaRecorder(stream);recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};recorder.onstop=()=>{stream.getTracks().forEach(t=>t.stop());const blob=new Blob(chunks,{type:recorder.mimeType||'audio/webm'});const reader=new FileReader();reader.onload=()=>{window.__wishVoiceData=reader.result;ownerAudio.src=reader.result;ownerAudio.hidden=false;visitorAudio.src=reader.result;visitorPlay.hidden=false;preview.disabled=false;status.textContent='Voice note ready. Uploading it for sharing…';window.dispatchEvent(new CustomEvent('wish-voice-ready',{detail:{data:reader.result}}))};reader.readAsDataURL(blob)};recorder.start();record.disabled=true;stop.disabled=false;status.textContent='Recording…';}catch(e){status.textContent='Microphone access was not available. Please allow microphone access and try again.'}});
  stop.addEventListener('click',()=>{if(recorder&&recorder.state!=='inactive'){recorder.stop();record.disabled=false;stop.disabled=true}});
  preview.addEventListener('click',()=>{if(ownerAudio.src){ownerAudio.hidden=false;ownerAudio.play().catch(()=>{});}});
- visitorPlay.addEventListener('click',()=>{if(visitorAudio.paused){visitorAudio.play().catch(()=>{});visitorPlay.textContent='Ⅱ pause voice note'}else{visitorAudio.pause();visitorPlay.textContent='▶ play voice note'}});
+ visitorPlay.addEventListener('click',async()=>{
+   if(!visitorAudio.getAttribute('src')){visitorPlay.textContent='Voice note unavailable';return;}
+   if(!visitorAudio.paused){visitorAudio.pause();visitorPlay.textContent='▶ play voice note';return;}
+   visitorAudio.hidden=false;
+   visitorAudio.controls=true;
+   visitorAudio.load();
+   visitorPlay.textContent='Loading voice note…';
+   try{
+     await visitorAudio.play();
+     visitorPlay.textContent='Ⅱ pause voice note';
+   }catch(err){
+     visitorPlay.textContent='▶ tap audio controls to play';
+     visitorAudio.controls=true;
+     visitorAudio.style.display='block';
+     const status=document.getElementById('recipientVoiceStatus');
+     if(status)status.textContent='If playback does not start, use the audio player below.';
+     console.warn('Voice note playback failed:',err);
+   }
+ });
  visitorAudio.addEventListener('ended',()=>visitorPlay.textContent='▶ play voice note');
+ visitorAudio.addEventListener('error',()=>{
+   visitorAudio.hidden=false;
+   visitorAudio.controls=true;
+   visitorAudio.style.display='block';
+   visitorPlay.textContent='Voice note could not load';
+ });
 })();
 </script>
 <script id="customization-navigation-fix">
