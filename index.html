@@ -661,5 +661,42 @@ import { supabase } from './supabaseClient.js';
 .photo-tools button{border:1px solid #b99a7d;border-radius:3px;background:#fff8ed;color:#4b2a20;cursor:pointer}.photo-tools button[title="Toggle photo crop"]{font-weight:700}.voice-cassette{width:min(300px,88%);margin:14px auto 4px;padding:12px 14px 10px;background:linear-gradient(145deg,#ead8c0,#c8a98a);border:2px solid #8c6b50;border-radius:12px;box-shadow:0 7px 14px #39251d35,inset 0 1px 0 #fff8ed;position:relative;color:#553729}.cassette-top,.cassette-bottom{display:flex;align-items:center;justify-content:space-between;font:10px/1.4 Arial,sans-serif;letter-spacing:1.4px}.cassette-top{padding:0 2px 8px}.cassette-screw{font-size:14px}.cassette-window{height:48px;border:2px solid #8e6a4c;border-radius:6px;background:linear-gradient(#6e5140,#3e2d27);display:flex;align-items:center;justify-content:space-evenly;gap:12px;box-shadow:inset 0 2px 6px #1c100d70}.tape-reel{width:29px;height:29px;border:5px dotted #d5c0a5;border-radius:50%;background:#3a2924;box-shadow:0 0 0 2px #bda080;display:block}.tape-line{height:3px;flex:1;background:#d9c4a7}.voice-cassette.is-playing .tape-reel{animation:reelSpin 1.1s linear infinite}@keyframes reelSpin{to{transform:rotate(360deg)}}.cassette-label{text-align:center;margin:8px auto 7px;padding:5px 7px;background:#fff5e7;border:1px solid #b79573;border-radius:3px;font:10px Arial,sans-serif;letter-spacing:1.5px}.voice-cassette #recipientVoicePlay{display:block;margin:0 auto 7px;padding:7px 14px}.cassette-bottom{border-top:1px solid #a9896a;padding-top:6px}.voice-cassette #recipientVoicePlay[hidden]{display:none!important}
 </style>
 <script id="cassette-reel-sync">(()=>{const a=document.getElementById('recipientVoiceAudio'),c=document.querySelector('.voice-cassette');if(!a||!c)return;const sync=()=>c.classList.toggle('is-playing',!a.paused&&!a.ended);['play','playing','pause','ended','emptied'].forEach(e=>a.addEventListener(e,sync));sync()})();</script>
+
+<script id="recipient-voice-playback-fix">
+(()=>{
+ const button=document.getElementById('recipientVoicePlay');
+ const audio=document.getElementById('recipientVoiceAudio');
+ const status=document.getElementById('recipientVoiceStatus');
+ if(!button||!audio)return;
+ document.addEventListener('click',async event=>{
+  const tapped=event.target?.closest?.('#recipientVoicePlay');
+  if(!tapped)return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  const saved=window.__wishVoiceData;
+  if(saved&&!audio.getAttribute('src'))audio.src=saved;
+  if(!audio.getAttribute('src')){
+   tapped.textContent='Voice note not found';
+   if(status)status.textContent='This shared link does not contain the saved voice note. Please create a new share link after the upload finishes.';
+   return;
+  }
+  if(!audio.paused){audio.pause();tapped.textContent='▶ play voice note';return;}
+  tapped.textContent='Loading voice note…';
+  try{
+   if(audio.readyState===0)audio.load();
+   await audio.play();
+   tapped.textContent='Ⅱ pause voice note';
+   if(status)status.textContent='';
+  }catch(error){
+   tapped.textContent='▶ try playing again';
+   if(status)status.textContent='The voice note could not start. Please tap Play again.';
+   console.warn('Voice playback failed',error);
+  }
+ },true);
+ audio.addEventListener('play',()=>{button.textContent='Ⅱ pause voice note';});
+ audio.addEventListener('pause',()=>{if(!audio.ended)button.textContent='▶ play voice note';});
+ audio.addEventListener('ended',()=>{button.textContent='▶ play voice note';});
+})();
+</script>
 </body>
 </html>
