@@ -359,7 +359,7 @@ button:active{transform:translateY(2px) scale(.97)}
 /* A small, fully visible photo card; never crop the food or open a giant viewer. */
 .gallery{height:clamp(210px,34svh,285px)!important;max-width:420px}
 .gallery .tile{width:min(230px,76%)!important;height:clamp(155px,25svh,205px)!important;border-width:6px!important;box-shadow:0 9px 22px #321b1535!important}
-.gallery .tile img{width:100%!important;height:100%!important;object-fit:contain!important;background:#fffaf2!important;transform:none!important}
+.gallery .tile img{width:100%!important;height:100%!important;background:#fffaf2!important}
 .gallery .tile.active-photo{animation:quickPhotoPop .36s cubic-bezier(.16,1.3,.3,1) both!important}
 @keyframes quickPhotoPop{0%{opacity:0;transform:translate(-50%,-50%) scale(.68) rotate(-5deg)}75%{opacity:1;transform:translate(-50%,-50%) scale(1.04) rotate(1deg)}100%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(var(--r))}}
 .gallery .tile.photo-leaving{animation:photoFlyAway .18s ease-in both!important}
@@ -399,7 +399,7 @@ button:active{transform:translateY(2px) scale(.97)}
 .slide{overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
 .gallery{width:100%;max-width:440px;height:clamp(205px,34svh,300px)!important;margin-inline:auto}
 .gallery .tile{left:50%!important;top:50%!important;width:min(240px,76%)!important;height:clamp(155px,25svh,215px)!important}
-.gallery .tile img{object-fit:contain!important;object-position:center!important}
+.gallery .tile img{width:100%!important;height:100%!important}
 .music-start{width:min(360px,100%);display:flex;flex-direction:column;align-items:center;gap:7px;padding:10px 12px;background:#fff8eddb;border:1px solid #b99d7d}
 .music-start audio{width:100%;height:34px}
 .music-start .tiny{max-width:100%;overflow-wrap:anywhere}
