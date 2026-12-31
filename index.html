@@ -283,6 +283,8 @@ button:active{transform:translateY(2px) scale(.97)}
  const restart=document.getElementById('thankRestart');if(restart)restart.addEventListener('click',()=>document.getElementById('restart').click());
  // Apply shared text only after the original page's contenteditable elements exist.
  decodeState();
+ // Re-apply after every page script has initialized dynamic gallery and background controls.
+ window.addEventListener('load',()=>setTimeout(decodeState,0),{once:true});
  window.addEventListener('hashchange',decodeState);
 })();
 </script>
