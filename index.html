@@ -580,27 +580,65 @@ import { supabase } from './supabaseClient.js';
      track(promise);
    }
  },true);
+ const loadMp3Encoder=()=>new Promise((resolve,reject)=>{
+   if(window.lamejs?.Mp3Encoder){resolve(window.lamejs);return;}
+   const script=document.createElement('script');
+   script.src='https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js';
+   script.onload=()=>window.lamejs?.Mp3Encoder?resolve(window.lamejs):reject(new Error('MP3 encoder could not start.'));
+   script.onerror=()=>reject(new Error('Could not load the MP3 audio converter.'));
+   document.head.appendChild(script);
+ });
+ const convertVoiceToMp3=async blob=>{
+   const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+   if(!AudioContextClass)throw new Error('This browser cannot convert the recording to MP3.');
+   const context=new AudioContextClass();
+   try{
+     const decoded=await context.decodeAudioData(await blob.arrayBuffer());
+     const lame=await loadMp3Encoder();
+     const sampleRate=decoded.sampleRate;
+     const encoder=new lame.Mp3Encoder(1,sampleRate,128);
+     const input=decoded.getChannelData(0);
+     const left=decoded.numberOfChannels>1?decoded.getChannelData(1):null;
+     const frameSize=1152;
+     const mp3Parts=[];
+     for(let offset=0;offset<input.length;offset+=frameSize){
+       const count=Math.min(frameSize,input.length-offset);
+       const pcm=new Int16Array(count);
+       for(let i=0;i<count;i++){
+         const sample=left?(input[offset+i]+left[offset+i])*0.5:input[offset+i];
+         const clipped=Math.max(-1,Math.min(1,sample));
+         pcm[i]=clipped<0?clipped*32768:clipped*32767;
+       }
+       const encoded=encoder.encodeBuffer(pcm);
+       if(encoded.length)mp3Parts.push(new Uint8Array(encoded));
+     }
+     const final=encoder.flush();
+     if(final.length)mp3Parts.push(new Uint8Array(final));
+     return new Blob(mp3Parts,{type:'audio/mpeg'});
+   }finally{await context.close().catch(()=>{});}
+ };
  window.addEventListener('wish-voice-ready',e=>{
    const data=e.detail?.data;
    if(typeof data!=='string'||!data.startsWith('data:'))return;
    window.__wishUploadErrors=[];
    const promise=(async()=>{
-     const blob=await (await fetch(data)).blob();
-     const voiceType=(blob.type||'audio/webm').split(';')[0].toLowerCase();const voiceExt=voiceType==='audio/mp4'?'m4a':voiceType==='audio/ogg'?'ogg':'webm';const file=new File([blob],'voice-note.'+voiceExt,{type:voiceType});
+     const sourceBlob=await (await fetch(data)).blob();
+     const mp3Blob=await convertVoiceToMp3(sourceBlob);
+     const file=new File([mp3Blob],'voice-note.mp3',{type:'audio/mpeg'});
      const url=await upload(file,'voice');
      window.__wishVoiceData=url;
      const ownerAudio=document.getElementById('ownerVoiceAudio');
      const visitorAudio=document.getElementById('recipientVoiceAudio');
-     if(ownerAudio)ownerAudio.src=url;
-     if(visitorAudio)visitorAudio.src=url;
-     if(hint){hint.style.display='inline';hint.textContent='Voice note uploaded. You can now share your wish.';}
+     if(ownerAudio){ownerAudio.src=url;ownerAudio.load();}
+     if(visitorAudio){visitorAudio.src=url;visitorAudio.load();}
+     if(hint){hint.style.display='inline';hint.textContent='Voice note uploaded as MP3. You can now share your wish.';}
      const status=document.getElementById('voiceStatus');
-     if(status)status.textContent='Voice note uploaded and ready to share.';
+     if(status)status.textContent='Voice note converted to MP3, uploaded and ready to share.';
    })().catch(err=>{
      window.__wishUploadErrors.push(err.message);
      const status=document.getElementById('voiceStatus');
-     if(status)status.textContent='Voice upload failed. Please record the note again before sharing.';
-     alert('Voice upload failed: '+err.message);
+     if(status)status.textContent='Voice conversion or upload failed. Please record the note again.';
+     alert('Voice note could not be converted or uploaded: '+err.message);
    });
    track(promise);
  });
