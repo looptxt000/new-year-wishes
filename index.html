@@ -579,7 +579,30 @@ import { supabase } from './supabaseClient.js';
  const idMatch=location.hash.match(/^#id=([0-9a-f-]{36})$/i);
  const owner=!location.hash.startsWith('#wish=')&&!idMatch;
  window.__saveWish=async data=>{const id=crypto.randomUUID();const {error}=await supabase.from('wish_links').insert({id,data});if(error)throw error;return id;};
- if(idMatch){document.body.classList.remove('owner-mode');try{const {data,error}=await supabase.rpc('get_wish',{p_id:idMatch[1]});if(error)throw error;if(!data)throw new Error('Wish not found');window.__applyWishData?.(data);}catch(err){console.error('Could not load saved wish',err);const hint=document.getElementById('shareHint');if(hint)hint.textContent='This wish could not be loaded. Please ask the sender for a fresh link.';}return;}
+ if(idMatch){
+   document.body.classList.remove('owner-mode');
+   const hint=document.getElementById('shareHint');
+   try{
+     let payload=null;
+     // Prefer the public RPC, then fall back to reading the row if the RPC is missing or returns a wrapped row.
+     const rpc=await supabase.rpc('get_wish',{p_id:idMatch[1]});
+     if(!rpc.error&&rpc.data)payload=rpc.data.data??rpc.data;
+     if(!payload){
+       const direct=await supabase.from('wish_links').select('data').eq('id',idMatch[1]).maybeSingle();
+       if(direct.error)throw direct.error;
+       payload=direct.data?.data??null;
+     }
+     if(!payload)throw new Error('Saved wish not found in the database.');
+     if(![1,2,3].includes(payload.v)||!Array.isArray(payload.text))throw new Error('The saved database record has an unexpected format.');
+     window.__applyWishData?.(payload);
+     document.querySelectorAll('.slide [contenteditable]').forEach(el=>el.setAttribute('contenteditable','false'));
+     if(hint)hint.textContent='Your saved wish has loaded. ♡';
+   }catch(err){
+     console.error('Could not load saved wish',err);
+     if(hint)hint.textContent='Saved wish loading failed: '+(err?.message||'Check the database setup and try again.');
+   }
+   return;
+ }
  // Upgrade an older self-contained share URL to a database-backed permanent link.
  const wishMatch=location.hash.match(/^#wish=(.+)$/);
  if(wishMatch){
